@@ -230,4 +230,28 @@ assert.equal(editor.lastEvent.detail.config.initial_period, "latest", "visual ed
 assert.equal(editor.lastEvent.bubbles, true);
 assert.equal(editor.lastEvent.composed, true);
 
+const rolloverHass = {
+  states: {},
+  callService: async () => ({
+    response: {
+      ...historyResponse,
+      current_period: {
+        period_key: "2027-01",
+        period_label: "GENNAIO-FEBBRAIO 2027",
+      },
+      current_values: { ...historyResponse.current_values, bill_total: 190 },
+    },
+  }),
+};
+const rolloverCard = new Card();
+rolloverCard.setConfig({ type: "custom:bolletta-electricity-card", initial_period: "current" });
+rolloverCard._hass = rolloverHass;
+await rolloverCard._createChildCard();
+assert.equal(rolloverCard._selectedKey, "2027-01", "current period selection crosses the calendar year");
+assert.equal(
+  childCard.hass.states["sensor.bollette_grafico_12_mesi"].attributes.labels.split("|").slice(-3).join("|"),
+  "SET-OTT 2026|NOV-DIC 2026|GEN-FEB 2027",
+  "six-period chart labels roll over correctly into the new year"
+);
+
 process.stdout.write("Frontend card tests passed.\n");
