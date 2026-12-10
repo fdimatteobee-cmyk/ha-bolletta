@@ -51,6 +51,20 @@ jobs:
             custom_components/bolletta/www/bolletta-card.js
             custom_components/bolletta/www/legacy-electricity-config.js
           if-no-files-found: error
+      - name: Validate integration metadata
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("custom_components/bolletta/manifest.json").read_text())
+          hacs = json.loads(Path("hacs.json").read_text())
+          json.loads(Path("custom_components/bolletta/translations/it.json").read_text())
+          assert manifest["domain"] == "bolletta"
+          assert manifest["config_flow"] is True
+          assert manifest["version"]
+          assert hacs["name"] == manifest["name"]
+          PY
       - name: Compile Python sources
         run: python -m compileall -q custom_components tests
       - name: Run unit tests
