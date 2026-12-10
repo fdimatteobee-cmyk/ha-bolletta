@@ -183,4 +183,29 @@ latestCard._hass = hass;
 await latestCard._createChildCard();
 assert.equal(latestCard._selectedKey, "2026-09", "latest mode opens the newest saved snapshot");
 
+const gapHass = {
+  states: {},
+  callService: async () => ({
+    response: {
+      ...historyResponse,
+      records: records.filter((item) => item.period_key !== "2026-07"),
+    },
+  }),
+};
+const gapCard = new Card();
+gapCard.setConfig({ type: "custom:bolletta-electricity-card", initial_period: "current" });
+gapCard._hass = gapHass;
+await gapCard._createChildCard();
+assert.ok(
+  gapCard._periodOptions().some((item) => item.key === "2026-07"),
+  "calendar periods without snapshots remain navigable"
+);
+await gapCard._selectLabel("LUGLIO-AGOSTO 2026");
+assert.equal(gapCard._selectedKey, "2026-07", "selecting a missing period does not skip it");
+assert.equal(
+  gapCard._status.textContent,
+  "Non esiste uno snapshot per il bimestre selezionato.",
+  "missing periods are explicitly reported instead of showing another period's data"
+);
+
 process.stdout.write("Frontend card tests passed.\n");
