@@ -61,6 +61,9 @@ def import_legacy_database(database_path: str | Path, supply: str,
     for row in rows:
         record: dict[str, Any] = dict(row)
         values = {key: record[key] for key in selected if record.get(key) is not None}
+        for metadata_key in ("period_start", "period_end", "period_order", "note"):
+            if record.get(metadata_key) is not None:
+                values[metadata_key] = record[metadata_key]
         store.save(
             supply=supply,
             period_key=str(record["period_key"]),
