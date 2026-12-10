@@ -18,14 +18,24 @@
     "step": {
       "init": {
         "title": "Configura gli input",
-        "description": "Inserisci la mappa JSON degli input. Per ogni chiave usa mode entity con entity_id, fixed con value oppure formula con formula.",
+        "description": "Configura le voci una alla volta."
+      },
+      "input_mode": {
+        "title": "Origine del dato: {metric}",
+        "description": "Voce {progress}. Scegli come ottenere questo valore.",
         "data": {
-          "inputs_json": "Configurazione JSON degli input"
+          "mode": "Modalità di acquisizione"
+        }
+      },
+      "input_value": {
+        "title": "Valore per {metric}",
+        "description": "Inserisci il dato richiesto per la modalità {mode}.",
+        "data": {
+          "entity_id": "Entità Home Assistant",
+          "value": "Valore fisso",
+          "formula": "Formula aritmetica"
         }
       }
-    },
-    "error": {
-      "invalid_json": "JSON non valido o modalità di input non riconosciuta."
     }
   }
 }
