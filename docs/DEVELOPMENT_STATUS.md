@@ -12,17 +12,16 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 - Archivio SQLite interno con upsert per fornitura e periodo.
 - Importatore non distruttivo e atomico per `bollette.db` e `bollette_gas.db`; i record importati sono normalizzati al contratto metriche comune quando esposti dal servizio storico.
 - Il servizio storico restituisce record selezionato, periodi disponibili, valori live separati per il bimestre corrente e serie cronologica.
-- Wrapper Lovelace iniziale per elettricità: riutilizza il sorgente originale `custom:button-card`, espone stati legacy sintetici, collega navigazione e storico.
-- Editor visuale della card elettrica per scegliere il periodo iniziale.
-- Registrazione delle risorse statiche frontend e modulo JS generato dalla sorgente YAML originale, incluso nel branch.
+- Wrapper Lovelace per elettricità e gas: entrambi riutilizzano i sorgenti originali `custom:button-card`, espongono stati sintetici, collegano navigazione e storico.
+- Editor visuale separato per ciascuna card per scegliere il periodo iniziale.
+- Registrazione delle quattro risorse statiche frontend e moduli JS generati deterministicamente dai due YAML originali.
 - Sorgenti originali di entrambe le card e quattro automazioni conservati in `legacy/`.
-- 29 test unitari Python e test Node per navigazione, selezione periodo e dati della card elettrica.
-- CI superata su Python 3.12/3.13, con controlli sintassi JavaScript e compilazione Python.
+- 29 test unitari Python e test Node per navigazione, selezione periodo e dati delle due card.
+- CI configurata su Python 3.12/3.13, con controlli di build, sintassi JavaScript, test frontend e compilazione Python.
 
 ## Limiti ancora aperti
 
-- Il wrapper elettrico non è ancora verificato in un'istanza Home Assistant reale; manca il confronto screenshot con la card originale.
-- La card gas e il relativo editor visuale non sono implementati.
+- Entrambi i wrapper non sono ancora verificati in un'istanza Home Assistant reale; mancano confronto screenshot e test end-to-end.
 - Le quattro automazioni legacy sono archiviate come riferimento; la nuova integrazione ne sostituisce le funzioni principali, quindi non vanno attivate insieme senza una migrazione controllata.
 - Le formule tariffarie di calcolo non sono definite nel configuration.yaml disponibile: sono richiamati sensori di calcolo esterni. Non vengono inventate.
 - L'importatore legacy è stato testato con fixture sintetiche, non ancora con copie reali dei database dell'utente.
@@ -34,6 +33,6 @@ Il nuovo archivio è `/config/bollette/history.db`. I database esistenti `/confi
 
 ## Stato release
 
-**Non installare ancora in produzione e non pubblicare una release HACS.** Il branch contiene il backend prototipale e il primo wrapper elettrico, ma non ha ancora superato la verifica end-to-end e grafica in Home Assistant.
+**Non installare ancora in produzione e non pubblicare una release HACS.** Il branch contiene il backend prototipale e i wrapper frontend iniziali, ma non ha ancora superato la verifica end-to-end e grafica in Home Assistant.
 
 La validazione degli input numerici rifiuta `NaN`, infinito e valori fuori scala per formule, valori fissi ed entità: questi valori non possono propagarsi nei sensori o nell'archivio storico.
