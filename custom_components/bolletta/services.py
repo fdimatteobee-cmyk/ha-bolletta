@@ -12,6 +12,7 @@ from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN
 from .core.storage import SnapshotStore
+from .core.history import build_history_view
 from .core.migration import import_legacy_database
 
 _LOGGER = logging.getLogger(__name__)
@@ -70,7 +71,14 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         supply = call.data["supply"]
         limit = call.data.get("limit", 6)
         records = await hass.async_add_executor_job(store.list, supply, limit)
-        return {"supply": supply, "records": records}
+        view = build_history_view(records, call.data.get("period_key"), count=min(limit, 6))
+        return {
+            "supply": supply,
+            "records": records,
+            "selected": view["selected"],
+            "chart": view["chart"],
+            "available_periods": view["available_periods"],
+        }
 
     hass.services.async_register(
         DOMAIN, "create_snapshot", create_snapshot, schema=_CREATE_SCHEMA,
@@ -79,7 +87,8 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN, "get_history", get_history,
         schema=vol.Schema({
             vol.Required("supply"): vol.In(["electricity", "gas"]),
-            vol.Optional("limit", default=6): vol.All(vol.Coerce(int), vol.Range(min=1, max=120)),
+            vol.Optional("limit", default=12): vol.All(vol.Coerce(int), vol.Range(min=1, max=120)),
+            vol.Optional("period_key"): cv.string,
         }),
         supports_response=SupportsResponse.ONLY,
     )
