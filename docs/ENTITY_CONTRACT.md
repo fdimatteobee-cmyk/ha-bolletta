@@ -47,4 +47,4 @@ Each configurable numeric input in the future UI/editor will support:
 - `fixed`: use a user-entered numeric constant;
 - `formula`: evaluate a validated expression against named numeric inputs.
 
-The `core/inputs.py` and `core/formula.py` modules implement these generic primitives only. The HA selectors, persistence, dependency graph, formula catalog and actual tariff formulas remain to be implemented and verified.
+The `core/inputs.py` and `core/formula.py` modules implement the generic resolver and safe arithmetic evaluator. The Home Assistant options flow already exposes entity, fixed-value and formula selectors, and the SQLite store persists resolved snapshots. Formula variables are resolved in the declared metric order; a separate dependency-graph editor/catalog is not implemented. The original electricity and gas tariff formulas remain unavailable in the supplied configuration and must not be inferred.
