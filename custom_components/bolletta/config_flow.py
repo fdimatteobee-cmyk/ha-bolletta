@@ -8,6 +8,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import DOMAIN, LEGACY_ENTITY_DEFAULTS, METRICS, SUPPLIES
+from .core.inputs import MAX_ABS_INPUT
 
 
 class BollettaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -99,7 +100,7 @@ class BollettaOptionsFlow(config_entries.OptionsFlow):
             field = "value"
             default = current.get(field, 0)
             config = selector.NumberSelector(selector.NumberSelectorConfig(
-                min=-1000000, max=1000000, step=0.01,
+                min=-MAX_ABS_INPUT, max=MAX_ABS_INPUT, step=0.01,
                 mode=selector.NumberSelectorMode.BOX,
             ))
         else:
