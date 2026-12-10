@@ -28,14 +28,12 @@ Da completare: test su copie reali dei database, test end-to-end con Home Assist
 
 ## Phase 3 — frontend Lovelace
 
-- Compilatore deterministico YAML → modulo JS per la card elettricità; conversione verificata in CI e artefatto generato pubblicato dal workflow.
-- Wrapper iniziale della card elettricità implementato: riuso del renderer `custom:button-card` tramite `loadCardHelpers()`, stati sintetici, storico/live separati, navigazione e editor visuale del periodo iniziale. Da verificare in Home Assistant e con screenshot.
-- Generare la configurazione JS dalla sorgente YAML in fase di build; niente parser YAML globale non documentato nel browser.
-- Servire e registrare la risorsa Lovelace in modo idempotente; fornire stati legacy sintetici coerenti con il periodo storico selezionato.
+- Compilatore deterministico YAML → modulo JS per la card elettricità; conversione, sintassi e riproducibilità verificate in CI; modulo generato incluso nel branch.
+- Wrapper iniziale della card elettricità implementato: riuso del renderer `custom:button-card` tramite `loadCardHelpers()`, stati sintetici, storico/live separati, navigazione e editor visuale del periodo iniziale. Test Node automatici superati.
+- Risorsa JS servita dall'integrazione con registrazione statica idempotente; aggiunta della risorsa nella dashboard documentata e manuale.
 - Portare la card gas dal suo sorgente originale, senza disegnare una sostituta.
-- Due tipi di card distinti, adattatore dati condiviso ed editor visuali.
-- YAML ancora supportato; l'editor visuale deve serializzare lo stesso modello di configurazione.
-- Diff del sorgente e confronto screenshot per proteggere la grafica.
+- Editor visuale gas e verifica dei due tipi di card con configurazione YAML equivalente.
+- Test reale Home Assistant, diff del sorgente e confronto screenshot per proteggere la grafica.
 
 ## Phase 4 — release e distribuzione
 
