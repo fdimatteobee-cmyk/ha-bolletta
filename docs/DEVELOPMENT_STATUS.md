@@ -13,7 +13,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 - Archivio SQLite interno con upsert per fornitura e periodo.
 - Importatore non distruttivo per `bollette.db` e `bollette_gas.db`: legge le tabelle legacy `bollette_storico` e `bollette_gas_storico`, senza scrivere sui database sorgenti. L'importazione iniziale viene tentata solo se il nuovo archivio della relativa fornitura è vuoto.
 - Traduzioni italiane, documentazione dei servizi e GitHub Actions.
-- 11 test unitari per formule, input, periodi, persistenza e importazione SQLite legacy.
+- 13 test unitari per formule, input, periodi, persistenza e importazione SQLite legacy luce/gas.
 - Card elettricità e sorgenti originali conservati senza redesign.
 
 ## Limiti ancora aperti
