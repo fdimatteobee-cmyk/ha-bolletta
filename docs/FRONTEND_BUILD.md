@@ -19,4 +19,4 @@ python scripts/build_frontend.py --check
 
 The build deliberately fails if the source is not a `custom:button-card` root or no longer has its expected `custom_fields` mapping. Parsing uses PyYAML's safe loader; no JavaScript template is executed during the build.
 
-This is a build primitive, not yet the finished Lovelace card. The runtime adapter, editor, period-selection bridge, frontend resource registration and screenshot comparison remain separate acceptance items. In particular, the generated config must be included in the distributable integration package before a release.
+This build output is imported by `www/bolletta-card.js`, which delegates rendering to the original `custom:button-card` configuration. The wrapper, initial-period visual editor, period-selection bridge and static resource serving are implemented. The generated module is committed to the development branch; the CI push workflow refreshes it whenever the canonical YAML changes. Runtime verification in Home Assistant and screenshot comparison remain mandatory before claiming visual fidelity or preparing a release.
