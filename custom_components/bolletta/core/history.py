@@ -54,3 +54,38 @@ def build_history_view(
             for item in ordered
         ],
     }
+
+
+
+_LEGACY_VALUE_ALIASES = {
+    "consumption": ("totale_consumi_bimestrale",),
+    "consumption_cost": ("subtotale_quota_consumi",),
+    "supply_cost": ("quota_vendita_energia", "quota_vendita_gas"),
+    "network_cost": ("quota_spesa_rete_e_oneri",),
+    "fixed_costs": ("totale_costi_fissi_bolletta",),
+    "fixed_fee": ("quota_fissa_bimestrale", "quota_fissa_commercializzazione"),
+    "power_fee": ("quota_potenza_6kw_bimestrale",),
+    "taxable_amount": ("imponibile_iva_bolletta",),
+    "taxes_total": ("totale_imposte_e_accise", "totale_imposte_e_iva"),
+    "vat": ("iva_bolletta",),
+    "excise": ("accise_bimestrali",),
+    "rai_fee": ("canone_rai_bimestrale",),
+    "bill_total": ("totale_bolletta_stimata",),
+}
+
+
+def normalize_history_records(records: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Expose legacy-imported and native snapshots through one metric-key contract."""
+    normalized: list[dict[str, Any]] = []
+    for record in records:
+        item = dict(record)
+        values = dict(record.get("values") or {})
+        for metric, aliases in _LEGACY_VALUE_ALIASES.items():
+            if metric not in values:
+                for alias in aliases:
+                    if alias in values:
+                        values[metric] = values[alias]
+                        break
+        item["values"] = values
+        normalized.append(item)
+    return normalized
