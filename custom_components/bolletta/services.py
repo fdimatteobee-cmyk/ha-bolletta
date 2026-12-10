@@ -1,7 +1,6 @@
 """Snapshot and history services for HA Bolletta."""
 from __future__ import annotations
 
-from datetime import datetime
 import sqlite3
 import logging
 from pathlib import Path
@@ -10,6 +9,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import config_validation as cv
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .core.storage import SnapshotStore
@@ -62,7 +62,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
 
     async def create_snapshot(call: ServiceCall) -> None:
         payload = dict(call.data["values"])
-        captured_at = call.data.get("captured_at") or datetime.now().astimezone().isoformat()
+        captured_at = call.data.get("captured_at") or dt_util.now().isoformat()
         await hass.async_add_executor_job(
             store.save,
             call.data["supply"],
@@ -85,7 +85,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         view = build_history_view(records, call.data.get("period_key"), count=min(limit, 6))
 
         # Keep the current live calculation separate from persisted historical data.
-        now = datetime.now().astimezone()
+        now = dt_util.now()
         current_period = BillingPeriod.containing(now.date())
         live_entry = next(
             (
