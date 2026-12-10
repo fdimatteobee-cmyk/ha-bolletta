@@ -81,8 +81,9 @@ class BillMetricSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self):
+        configured = {**self._entry.data.get("inputs", {}), **self._entry.options.get("inputs", {})}
         return {
-            "source_mode": self._entry.options.get("inputs", {}).get(self._key, {}).get("mode"),
+            "source_mode": configured.get(self._key, {}).get("mode"),
             "configuration_error": self.coordinator.data["errors"].get(self._key),
             "supply": self._supply, "metric": self._key,
         }
