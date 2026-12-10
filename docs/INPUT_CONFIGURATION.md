@@ -19,3 +19,6 @@ Il periodo corrente viene letto separatamente dal sensore calendario e non è un
 ## Formule tariffarie
 
 Le formule originali dei sensori che calcolano i costi non sono definite nel configuration.yaml recuperato: il file richiama sensori come `sensor.quota_vendita_energia`, `sensor.imponibile_iva_bolletta` e `sensor.gas_previsione_bolletta_bimestrale`, ma non contiene le relative definizioni di calcolo. Non vengono quindi dedotte dai valori storici o inventate. L'utente può comunque sostituire ogni input con un valore fisso o una formula esplicita.
+
+
+Le formule, i valori fissi e gli stati numerici delle entità devono produrre numeri finiti: `NaN` e infinito vengono rifiutati, così non contaminano i sensori o gli snapshot SQLite.
