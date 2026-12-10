@@ -1,32 +1,28 @@
-# Card Lovelace elettricità: installazione e configurazione
+# Card Lovelace elettricità e gas: installazione e configurazione
 
 ## Prerequisiti
 
-- Integrazione HA Bolletta installata e configurata per la fornitura elettrica.
-- Risorsa frontend **custom:button-card** già installata e caricata in Home Assistant. La card Bolletta riutilizza deliberatamente quel renderer per conservare il layout originale.
+- Integrazione HA Bolletta installata e configurata per la fornitura da visualizzare.
+- Risorsa frontend **custom:button-card** già installata e caricata in Home Assistant. Entrambe le card Bolletta riutilizzano deliberatamente quel renderer per conservare i layout originali.
 - File frontend generati presenti nel pacchetto dell'integrazione.
 
-## Registrare la risorsa
+## Registrare le risorse
 
 Dopo aver riavviato Home Assistant:
 
 1. Aprire **Impostazioni → Dashboard → Risorse**.
-2. Aggiungere una risorsa con URL `/bolletta/bolletta-card.js`.
-3. Selezionare il tipo **Modulo JavaScript**.
+2. Aggiungere `/bolletta/bolletta-card.js` come **Modulo JavaScript** per la card elettrica.
+3. Aggiungere `/bolletta/bolletta-gas-card.js` come **Modulo JavaScript** per la card gas.
 4. Ricaricare la dashboard (eventualmente con refresh completo del browser).
 
-La risorsa viene servita dall'integrazione. Non aggiungere direttamente `legacy-electricity-config.js`: è un modulo interno importato dalla risorsa principale.
+Le risorse vengono servite dall'integrazione. Non aggiungere direttamente `legacy-electricity-config.js` o `legacy-gas-config.js`: sono moduli interni importati dalle risorse principali.
 
-## Aggiungere la card
+## Aggiungere la card elettrica
 
-Dall'editor della dashboard:
+Dall'editor della dashboard, aggiungere una card manuale e selezionare **HA Bolletta — Energia elettrica**. Nell'editor visuale scegliere il periodo iniziale:
 
-1. Aggiungere una card manuale.
-2. Selezionare **HA Bolletta — Energia elettrica**.
-3. Nell'editor visuale scegliere il periodo iniziale:
-   - **Bimestre in corso**: mostra la stima live della fornitura elettrica.
-   - **Ultima bolletta salvata**: apre l'ultimo snapshot disponibile.
-4. Salvare.
+- **Bimestre in corso**: mostra la stima live della fornitura elettrica.
+- **Ultima bolletta salvata**: apre l'ultimo snapshot disponibile.
 
 Configurazione YAML equivalente:
 
@@ -35,16 +31,32 @@ type: custom:bolletta-electricity-card
 initial_period: current
 ```
 
-Per aprire l'ultima bolletta salvata usare `initial_period: latest`.
+Usare `initial_period: latest` per aprire l'ultima bolletta salvata.
 
-## Comportamento storico
+## Aggiungere la card gas
 
-- Le frecce navigano tra il bimestre corrente e gli snapshot disponibili.
+Aggiungere una card manuale e selezionare **HA Bolletta — Gas naturale**. L'editor visuale offre le stesse due scelte:
+
+- **Bimestre in corso**: mostra la stima live del gas.
+- **Ultima bolletta salvata**: apre l'ultimo snapshot gas disponibile.
+
+Configurazione YAML equivalente:
+
+```yaml
+type: custom:bolletta-gas-card
+initial_period: current
+```
+
+Usare `initial_period: latest` per aprire l'ultimo snapshot gas.
+
+## Comportamento storico comune
+
+- Le frecce navigano tra il bimestre corrente e i periodi precedenti.
 - Le sei barre mostrano gli ultimi sei bimestri di calendario; un periodo senza snapshot resta senza importo.
-- Selezionare una barra storica apre i dati di quello snapshot, senza mischiarli con i valori live.
+- Selezionare una barra storica apre i dati di quello snapshot, senza mescolarli con i valori live.
 - Il bimestre corrente usa i sensori live configurati nell'integrazione, anche se non è ancora stato creato uno snapshot.
 - Se non esistono dati per il periodo richiesto, la card mostra un messaggio invece di riutilizzare silenziosamente un altro periodo.
 
 ## Limiti della versione in sviluppo
 
-Questa prima implementazione riguarda solo la card elettrica. La card gas e il relativo editor non sono ancora implementati. La fedeltà grafica non è dichiarata pixel-perfect finché il componente non viene verificato in un'istanza Home Assistant con `custom:button-card` e confrontato con la card originale a parità di dati e viewport.
+I wrapper riutilizzano le configurazioni originali e i relativi renderer, ma non sono ancora stati verificati in un'istanza Home Assistant reale. La fedeltà grafica non è dichiarata pixel-perfect finché entrambe le card non vengono confrontate con gli originali a parità di dati e viewport.
