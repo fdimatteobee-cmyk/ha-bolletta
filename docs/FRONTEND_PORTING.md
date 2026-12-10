@@ -1,4 +1,4 @@
-# Audit del porting Lovelace elettricità
+# Audit del porting Lovelace elettricità e gas
 
 ## Sorgente e vincolo di fedeltà
 
@@ -61,9 +61,39 @@ Il wrapper Lovelace dovrà quindi:
 
 Il servizio storico normalizza anche i nomi delle colonne importate dai vecchi database (ad esempio `totale_bolletta_stimata`) verso il contratto `bill_total`, così i vecchi snapshot possono essere letti dalla card senza migrare o riscrivere il database sorgente. La navigazione include anche i bimestri di calendario senza snapshot: in quel caso la card segnala l'assenza dei dati ma resta visibile, così si può continuare a navigare senza restare bloccati.
 
+## Card gas: dipendenze e wrapper iniziale
+
+Il sorgente gas è conservato in `legacy/gas-card-original.yaml`. Le entità sintetiche fornite dal wrapper `www/bolletta-gas-card.js` sono:
+
+| Entità legacy | Campo storico |
+|---|---|
+| `sensor.bolletta_gas_vista_totale` | `bill_total` |
+| `sensor.bolletta_gas_vista_consumi` | `consumption` |
+| `sensor.bolletta_gas_vista_subtotale_consumi` | `consumption_cost` |
+| `sensor.bolletta_gas_vista_vendita` | `supply_cost` |
+| `sensor.bolletta_gas_vista_rete_oneri` | `network_cost` |
+| `sensor.bolletta_gas_vista_costi_fissi` | `fixed_costs` |
+| `sensor.bolletta_gas_commercializzazione_fissa` | `fixed_fee` |
+| `sensor.bolletta_gas_rete_fissa` | `network_fixed_fee` |
+| `sensor.bolletta_gas_vista_imponibile` | `taxable_amount` |
+| `sensor.bolletta_gas_vista_imposte_iva` | `taxes_total` |
+| `sensor.bolletta_gas_vista_iva` | `vat` |
+| `sensor.bolletta_gas_vista_accise` | `excise` |
+
+Dipendenze di periodo e grafico:
+
+- `input_select.bolletta_gas_periodo_visualizzato`: selezione e navigazione.
+- `sensor.periodo_bolletta_gas_corrente`: riferimento al periodo live, necessario per l'etichetta "Bimestre in corso" / "Bolletta reale".
+- `sensor.bollette_gas_grafico_12_mesi`: attributi `labels` e `totale_bolletta` per le sei barre.
+- Servizi `input_select.select_next`, `input_select.select_previous` e `input_select.select_option`.
+
+La card gas originale usa i sensori non-`vista` `sensor.bolletta_gas_commercializzazione_fissa` e `sensor.bolletta_gas_rete_fissa` per il breakdown. Il wrapper fornisce questi ID sintetici dai campi `fixed_fee` e `network_fixed_fee` del periodo selezionato, così i dettagli storici non vengono mescolati ai valori live. Questo è un adattamento del binding dati, non una modifica grafica.
+
+Il wrapper gas riutilizza la configurazione originale attraverso `loadCardHelpers()`, ha un editor visuale del periodo iniziale e applica lo stesso contratto storico/live della card elettrica. I test Node verificano registrazione, risposta servizio per supply gas, sensori sintetici, quote fisse, navigazione, periodi senza snapshot e editor.
+
 ## Blocco noto
 
-Il wrapper non è ancora verificato in un'istanza Home Assistant reale. Restano da provare il caricamento dinamico di `custom:button-card`, l'API di risposta del servizio, la propagazione degli stati sintetici, la navigazione e il confronto screenshot. La card gas e le quattro automazioni richiedono inoltre l'archiviazione dei rispettivi sorgenti originali prima del porting.
+Entrambi i wrapper non sono ancora verificati in un'istanza Home Assistant reale. Restano da provare il caricamento dinamico di `custom:button-card`, l'API di risposta del servizio nell'ambiente HA effettivo, la propagazione degli stati sintetici, la navigazione e il confronto screenshot. La card gas e le quattro automazioni sono ora archiviate in `legacy/`; le automazioni sono riferimenti di audit, non vengono attivate automaticamente.
 
 ## Strategia tecnica del wrapper (verificata sulla documentazione HA)
 
