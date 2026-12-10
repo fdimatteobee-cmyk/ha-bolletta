@@ -16,7 +16,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 - Editor visuale della card elettrica per scegliere il periodo iniziale.
 - Registrazione delle risorse statiche frontend e modulo JS generato dalla sorgente YAML originale, incluso nel branch.
 - Sorgente card elettricità conservato byte-per-byte.
-- 21 test unitari Python e test Node per navigazione, selezione periodo e dati della card.
+- 22 test unitari Python e test Node per navigazione, selezione periodo e dati della card.
 - CI superata su Python 3.12/3.13, con controlli sintassi JavaScript e compilazione Python.
 
 ## Limiti ancora aperti
