@@ -36,7 +36,8 @@ def import_legacy_database(database_path: str | Path, supply: str,
         return 0
 
     table, known_fields = _LEGACY_TABLES[supply]
-    source = sqlite3.connect(f"file:{path.resolve()}?mode=ro", uri=True)
+    source_uri = path.resolve().as_uri() + "?mode=ro"
+    source = sqlite3.connect(source_uri, uri=True)
     source.row_factory = sqlite3.Row
     try:
         table_exists = source.execute(
@@ -48,7 +49,7 @@ def import_legacy_database(database_path: str | Path, supply: str,
         if not _REQUIRED.issubset(columns):
             return 0
         selected = sorted(known_fields.intersection(columns))
-        metadata = ["period_key", "period_label", "captured_at", "source", "note"]
+        metadata = ["period_key", "period_label", "captured_at", "source", "note", "period_start", "period_end", "period_order"]
         selected_sql = ", ".join(f'"{name}"' for name in metadata + selected if name in columns)
         order = "period_order" if "period_order" in columns else "period_key"
         rows = source.execute(
