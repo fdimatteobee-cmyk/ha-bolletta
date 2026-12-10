@@ -5,7 +5,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 ## Implementato nel branch di sviluppo
 
 - Manifest Home Assistant, metadati HACS e config flow luce/gas.
-- Sensori nativi per le voci di costo e consumo, con binding predefiniti ai sensori di calcolo correnti.
+- Sensori nativi per le voci di costo e consumo, con binding predefiniti ai sensori di calcolo correnti; per il gas sono esposte separatamente quota fissa commercializzazione e quota fissa rete/oneri.
 - Procedura guidata per configurare ogni input numerico come entità, valore fisso o formula sicura.
 - Reload dell'integrazione dopo la modifica delle opzioni.
 - Snapshot automatici a fine bimestre e servizi `bolletta.create_snapshot` / `bolletta.get_history`.
@@ -16,7 +16,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 - Editor visuale della card elettrica per scegliere il periodo iniziale.
 - Registrazione delle risorse statiche frontend e modulo JS generato dalla sorgente YAML originale, incluso nel branch.
 - Sorgente card elettricità conservato byte-per-byte.
-- 26 test unitari Python e test Node per navigazione, selezione periodo e dati della card.
+- 27 test unitari Python e test Node per navigazione, selezione periodo e dati della card.
 - CI superata su Python 3.12/3.13, con controlli sintassi JavaScript e compilazione Python.
 
 ## Limiti ancora aperti
