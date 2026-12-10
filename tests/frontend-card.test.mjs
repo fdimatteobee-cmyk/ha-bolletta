@@ -16,7 +16,8 @@ class ElementStub {
             hidden: false,
             textContent: "",
             replaceChildren(...children) { this.children = children; },
-            addEventListener() {},
+            listeners: {},
+            addEventListener(name, callback) { this.listeners[name] = callback; },
           });
         }
         return nodes.get(id);
@@ -24,11 +25,14 @@ class ElementStub {
     };
     return this.shadowRoot;
   }
-  dispatchEvent() { return true; }
+  dispatchEvent(event) { this.lastEvent = event; return true; }
 }
 
 const registry = new Map();
 globalThis.HTMLElement = ElementStub;
+globalThis.CustomEvent = class {
+  constructor(type, options) { this.type = type; Object.assign(this, options); }
+};
 globalThis.customElements = {
   get: (name) => registry.get(name),
   define: (name, klass) => registry.set(name, klass),
@@ -214,5 +218,16 @@ await childCard.hass.callService("input_select", "select_previous", {
 });
 assert.equal(gapCard._selectedKey, "2026-09", "navigation can leave a period without a saved snapshot");
 
+
+const Editor = registry.get("bolletta-electricity-card-editor");
+const editor = new Editor();
+editor.setConfig({ type: "custom:bolletta-electricity-card", initial_period: "current" });
+const periodSelect = editor.shadowRoot.getElementById("initial-period");
+assert.ok(periodSelect.listeners.change, "visual editor registers its period selector");
+periodSelect.listeners.change({ target: { value: "latest" } });
+assert.equal(editor.lastEvent.type, "config-changed", "visual editor emits Home Assistant config-changed");
+assert.equal(editor.lastEvent.detail.config.initial_period, "latest", "visual editor persists the selected initial period");
+assert.equal(editor.lastEvent.bubbles, true);
+assert.equal(editor.lastEvent.composed, true);
 
 process.stdout.write("Frontend card tests passed.\n");
