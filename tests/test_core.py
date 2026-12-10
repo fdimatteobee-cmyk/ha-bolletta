@@ -70,12 +70,17 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(history[0]["values"]["bill_total"], 101)
             self.assertEqual(history[0]["source"], "manual")
 
-    def test_rejects_non_finite_json_values(self):
+    def test_rejects_non_finite_json_values_atomically(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = SnapshotStore(Path(tmp) / "history.db")
             with self.assertRaises(ValueError):
-                store.save("gas", "2026-11", "NOV-DIC 2026", "2026-12-01",
-                           {"bill_total": float("nan")})
+                store.save_many("gas", [
+                    {"period_key": "2026-09", "period_label": "SET-OTT 2026",
+                     "captured_at": "2026-10-31", "values": {"bill_total": 48.8}},
+                    {"period_key": "2026-11", "period_label": "NOV-DIC 2026",
+                     "captured_at": "2026-12-31", "values": {"bill_total": float("nan")}},
+                ])
+            self.assertEqual(store.list("gas"), [])
 
     def test_imports_legacy_database_read_only(self):
         with tempfile.TemporaryDirectory() as tmp:
