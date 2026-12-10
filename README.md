@@ -22,7 +22,7 @@ Home Assistant integration + Lovelace cards for electricity and gas bill estimat
 - Reload when integration options are changed.
 - Core tests for formula evaluation, input resolution, bimonthly periods and SQLite snapshots.
 
-The current options editor accepts a JSON mapping as an interim configuration interface. The guided per-input options editor and the Lovelace visual card editors are not implemented yet.
+The integration options now use a guided per-input wizard for entity, fixed-value and formula sources. The Lovelace visual card editors are not implemented yet.
 
 ## Not implemented yet
 
