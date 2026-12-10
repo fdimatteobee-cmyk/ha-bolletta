@@ -37,4 +37,4 @@ Il nuovo archivio è `/config/bollette/history.db`. I database esistenti `/confi
 **Non installare ancora in produzione e non pubblicare una release HACS.** Il branch contiene il backend prototipale e il primo wrapper elettrico, ma non ha ancora superato la verifica end-to-end e grafica in Home Assistant.
 
 
-La validazione degli input numerici rifiuta anche `NaN` e infinito per formule, valori fissi ed entità: questi valori non possono propagarsi nei sensori o nell'archivio storico.
+La validazione degli input numerici rifiuta `NaN`, infinito e valori fuori scala per formule, valori fissi ed entità: questi valori non possono propagarsi nei sensori o nell'archivio storico.
