@@ -4,12 +4,12 @@
 
 1. `legacy/configuration-original.yaml` — configurazione Home Assistant di 68,288 byte.
 2. `legacy/electricity-card-original.yaml` — card elettricità di 36,364 byte (615 righe).
+3. `legacy/gas-card-original.yaml` — card gas completa, ricevuta direttamente in chat e archiviata nel repository.
+4. `legacy/automations-original.yaml` — le quattro automazioni originali (due gas e due elettricità), ricevute direttamente in chat e archiviate nel repository.
 
-La card elettricità è stata copiata senza trasformazioni. La sua struttura grafica è articolata in `header`, `hero`, `trend`, `breakdown`; contiene navigazione del periodo, donut percentuale, riepilogo €/kWh e kWh, grafico annuale a sei colonne e breakdown economico.
+La card elettricità è stata copiata senza trasformazioni. La card gas è conservata come sorgente di riferimento; durante il porting ogni differenza tecnica sarà limitata ai binding delle entità e verificata con diff. Le quattro automazioni sono conservate come riferimento e non vengono installate automaticamente.
 
-## Sorgenti condivise in conversazione
-
-L'utente ha inoltre fornito la card gas completa in `custom:button-card` e quattro automazioni (due gas e due elettricità). Questi sorgenti sono stati condivisi direttamente nei messaggi della conversazione, non come file separati. Devono essere archiviati nel repository byte-per-byte prima del porting: non vanno ricostruiti a memoria né sostituiti con una versione inventata.
+La card elettricità è articolata in `header`, `hero`, `trend`, `breakdown`; contiene navigazione del periodo, donut percentuale, riepilogo €/kWh e kWh, grafico annuale a sei colonne e breakdown economico. La card gas presenta la stessa struttura generale, con tema azzurro, icona fiamma, importo €/Smc, consumi Smc e breakdown delle voci gas.
 
 ## Elementi accertati nella configurazione
 
@@ -60,6 +60,18 @@ L'utente ha inoltre fornito la card gas completa in `custom:button-card` e quatt
 - totale imposte e IVA
 - totale bolletta
 - serie grafico a sei periodi
+
+La card gas originale usa inoltre i sensori `sensor.bolletta_gas_commercializzazione_fissa` e `sensor.bolletta_gas_rete_fissa` direttamente nel breakdown, mentre le altre voci del breakdown usano i sensori `*_vista_*`. Questo binding va verificato durante il porting: non va corretto silenziosamente perché potrebbe essere un'intenzionale scelta per mostrare i valori live o una dipendenza storica della card.
+
+## Automazioni originali
+
+Le quattro automazioni ricevute:
+- creano lo snapshot gas a fine bimestre e aggiornano i sensori SQL correlati;
+- aggiornano lo snapshot gas selezionato al cambio del relativo input_select;
+- aggiornano lo snapshot elettricità selezionato al cambio del relativo input_select;
+- creano lo snapshot elettricità a fine bimestre.
+
+Nel nuovo progetto snapshot automatici e aggiornamento della vista storico sono gestiti dall'integrazione. Le automazioni legacy sono conservate per confronto, ma non devono essere duplicate o importate automaticamente.
 
 ## Dati e formule mancanti
 
