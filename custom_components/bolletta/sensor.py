@@ -1,11 +1,14 @@
 """Native sensors exposing configured electricity or gas bill inputs."""
 from __future__ import annotations
 from datetime import timedelta
+import calendar
 import logging
 from homeassistant.components.sensor import SensorEntity
+from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, CoordinatorEntity
 from .const import DOMAIN, METRICS
 from .core.inputs import InputSpec, resolve_input
+from .core.periods import BillingPeriod
 
 _LOGGER = logging.getLogger(__name__)
 SCAN_INTERVAL = timedelta(seconds=30)
@@ -19,6 +22,34 @@ async def async_setup_entry(hass, entry, async_add_entities):
         update_interval=SCAN_INTERVAL,
     )
     await coordinator.async_config_entry_first_refresh()
+
+    async def _save_period_snapshot(now):
+        if now.month not in (2, 4, 6, 8, 10, 12):
+            return
+        if now.day != calendar.monthrange(now.year, now.month)[1]:
+            return
+        values = {
+            key: value for key, value in coordinator.data["values"].items()
+            if key != "period_label" and value is not None
+        }
+        total_key = "bill_total"
+        if values.get(total_key) is None:
+            _LOGGER.warning("Skipping %s automatic snapshot: total bill is unavailable", supply)
+            return
+        period = BillingPeriod.containing(now.date())
+        store = hass.data.get(DOMAIN, {}).get("snapshot_store")
+        if store is None:
+            _LOGGER.error("Snapshot store is unavailable; cannot save %s", supply)
+            return
+        await hass.async_add_executor_job(
+            store.save, supply, period.key, period.label, now.isoformat(), values, "automatic"
+        )
+        _LOGGER.info("Saved automatic %s snapshot for %s", supply, period.label)
+
+    entry.async_on_unload(
+        async_track_time_change(hass, _save_period_snapshot, hour=23, minute=59, second=0)
+    )
+
     async_add_entities(
         BillMetricSensor(coordinator, entry, supply, key, label, unit)
         for key, (label, unit) in metric_defs.items()
