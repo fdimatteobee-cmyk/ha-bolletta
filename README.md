@@ -35,6 +35,10 @@ The original electricity card is preserved byte-for-byte in `legacy/electricity-
 
 Do not install this development branch in a live Home Assistant instance yet.
 
+## Frontend build
+
+The preserved electricity YAML is the canonical source. Install `requirements-build.txt` and run `python scripts/build_frontend.py` to generate the deterministic JavaScript configuration module. See [`docs/FRONTEND_BUILD.md`](docs/FRONTEND_BUILD.md). CI verifies that this conversion succeeds and is reproducible. The generated module is a build artifact and must be included in the distributable package before release.
+
 ## Frontend porting audit
 
 The exact legacy electricity card dependencies and the requirements for preserving its period navigation and annual chart are documented in [`docs/FRONTEND_PORTING.md`](docs/FRONTEND_PORTING.md). The audit identifies the original card's 14 sensor dependencies and the data contract now exposed for selected-period rendering and the annual chart.
