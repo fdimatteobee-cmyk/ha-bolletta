@@ -26,8 +26,6 @@ METRICS = {
         "supply_cost": ("Vendita gas", "€"),
         "network_cost": ("Rete e oneri", "€"),
         "fixed_costs": ("Costi fissi", "€"),
-        "fixed_fee_commercialization": ("Quota fissa commercializzazione", "€"),
-        "fixed_fee_network": ("Quota fissa rete e oneri", "€"),
         "taxable_amount": ("Imponibile", "€"),
         "taxes_total": ("Imposte e IVA", "€"),
         "vat": ("IVA", "€"),
