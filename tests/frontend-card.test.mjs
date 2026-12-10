@@ -207,5 +207,12 @@ assert.equal(
   "Non esiste uno snapshot per il bimestre selezionato.",
   "missing periods are explicitly reported instead of showing another period's data"
 );
+assert.equal(gapCard._mount.hidden, false, "the original card remains visible to allow navigation out of a missing period");
+await childCard.hass.callService("input_select", "select_previous", {
+  entity_id: "input_select.bolletta_periodo_visualizzato",
+  cycle: false,
+});
+assert.equal(gapCard._selectedKey, "2026-09", "navigation can leave a period without a saved snapshot");
+
 
 process.stdout.write("Frontend card tests passed.\n");
