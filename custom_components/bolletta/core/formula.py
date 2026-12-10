@@ -41,7 +41,7 @@ def evaluate_formula(expression: str, variables: Mapping[str, float]) -> float:
             if node.id not in variables:
                 raise FormulaError(f"Unknown variable: {node.id}")
             result = float(variables[node.id])
-            if not math.isfinite(result) or abs(result) > _MAX_ABS_RESULT:
+            if not math.isfinite(result) or abs(result) > MAX_ABS_INPUT:
                 raise FormulaError(f"Variable {node.id} is outside the supported numeric range")
             return result
         if isinstance(node, ast.BinOp) and type(node.op) in _BINOPS:
@@ -52,12 +52,12 @@ def evaluate_formula(expression: str, variables: Mapping[str, float]) -> float:
                 result = _BINOPS[type(node.op)](left, right)
             except (ArithmeticError, OverflowError) as err:
                 raise FormulaError(str(err)) from err
-            if not math.isfinite(result) or abs(result) > _MAX_ABS_RESULT:
+            if not math.isfinite(result) or abs(result) > MAX_ABS_INPUT:
                 raise FormulaError("Formula result is outside the supported finite range")
             return float(result)
         if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY:
             result = float(_UNARY[type(node.op)](visit(node.operand)))
-            if not math.isfinite(result) or abs(result) > _MAX_ABS_RESULT:
+            if not math.isfinite(result) or abs(result) > MAX_ABS_INPUT:
                 raise FormulaError("Formula result is outside the supported numeric range")
             return result
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _FUNCS and not node.keywords:
@@ -66,7 +66,7 @@ def evaluate_formula(expression: str, variables: Mapping[str, float]) -> float:
                 args[1] = int(args[1])
             try:
                 result = float(_FUNCS[node.func.id](*args))
-                if not math.isfinite(result) or abs(result) > _MAX_ABS_RESULT:
+                if not math.isfinite(result) or abs(result) > MAX_ABS_INPUT:
                     raise FormulaError("Formula result is outside the supported numeric range")
                 return result
             except (TypeError, ValueError, ArithmeticError) as err:
