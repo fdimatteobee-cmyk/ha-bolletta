@@ -17,7 +17,7 @@ The original electricity card is preserved byte-for-byte in `legacy/electricity-
 ## Implemented in the current development branch
 
 - Config flow to create one electricity supply and one gas supply.
-- Native sensor platform with one sensor per configured metric.
+- Native sensor platform with one sensor per configured metric, including separate gas commercialisation and network fixed fees.
 - Guided per-input options wizard for entity, fixed-value and formula sources.
 - Safe arithmetic formula evaluator.
 - Automatic end-of-bimester snapshots.
@@ -25,7 +25,7 @@ The original electricity card is preserved byte-for-byte in `legacy/electricity-
 - Non-destructive, atomic import from the legacy electricity and gas SQLite tables.
 - Initial electricity Lovelace wrapper that reuses the original `custom:button-card` source, with synthetic legacy states, historical navigation and a visual editor for the initial period.
 - Static frontend resource serving and deterministic generated JS module committed by CI.
-- 26 core tests plus Node-based frontend behavior tests; GitHub Actions on Python 3.12 and 3.13 checks Python compilation, both JavaScript modules and card navigation/data selection.
+- 27 core tests plus Node-based frontend behavior tests; GitHub Actions on Python 3.12 and 3.13 checks Python compilation, both JavaScript modules and card navigation/data selection.
 
 ## Not implemented yet
 
