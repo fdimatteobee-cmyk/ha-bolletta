@@ -21,9 +21,9 @@ The original electricity card is preserved byte-for-byte in `legacy/electricity-
 - Guided per-input options wizard for entity, fixed-value and formula sources.
 - Safe arithmetic formula evaluator.
 - Automatic end-of-bimester snapshots.
-- `bolletta.create_snapshot` and `bolletta.get_history` services.
+- `bolletta.create_snapshot` and `bolletta.get_history` services, including a consistent selected-period record and six-period chronological chart series.
 - Non-destructive, atomic import from the legacy electricity and gas SQLite tables.
-- Core tests and GitHub Actions on Python 3.12 and 3.13.
+- 17 core tests and GitHub Actions on Python 3.12 and 3.13.
 
 ## Not implemented yet
 
@@ -37,7 +37,7 @@ Do not install this development branch in a live Home Assistant instance yet.
 
 ## Frontend porting audit
 
-The exact legacy electricity card dependencies and the requirements for preserving its period navigation and annual chart are documented in [`docs/FRONTEND_PORTING.md`](docs/FRONTEND_PORTING.md). The audit identifies the historical data contract that must be completed before the visual wrapper can be implemented safely.
+The exact legacy electricity card dependencies and the requirements for preserving its period navigation and annual chart are documented in [`docs/FRONTEND_PORTING.md`](docs/FRONTEND_PORTING.md). The audit identifies the original card's 14 sensor dependencies and the data contract now exposed for selected-period rendering and the annual chart.
 
 ## Development
 
