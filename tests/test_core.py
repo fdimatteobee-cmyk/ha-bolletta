@@ -107,14 +107,14 @@ class StorageTests(unittest.TestCase):
             record = store.get("electricity", "2026-01")
             self.assertEqual(record["values"]["totale_bolletta_stimata"], 169.14)
             self.assertEqual(record["source"], "import")
-            with __import__("sqlite3").connect(legacy) as conn:
+            with closing(__import__("sqlite3").connect(legacy)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM bollette_storico").fetchone()[0], 1)
 
     def test_imports_legacy_gas_database(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             legacy = root / "bollette_gas.db"
-            with __import__("sqlite3").connect(legacy) as conn:
+            with closing(__import__("sqlite3").connect(legacy)) as conn, conn:
                 conn.execute("""
                     CREATE TABLE bollette_gas_storico (
                         period_key TEXT PRIMARY KEY, period_label TEXT,
