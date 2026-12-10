@@ -57,6 +57,25 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(result["values"]["total"], 48.8)
             self.assertEqual(result["source"], "import")
 
+    def test_snapshot_updates_same_period(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = SnapshotStore(Path(tmp) / "nested" / "history.db")
+            store.save("electricity", "2026-11", "NOVEMBRE-DICEMBRE 2026",
+                       "2026-12-01T00:00:00", {"bill_total": 100}, source="automatic")
+            store.save("electricity", "2026-11", "NOVEMBRE-DICEMBRE 2026",
+                       "2026-12-02T00:00:00", {"bill_total": 101}, source="manual")
+            history = store.list("electricity")
+            self.assertEqual(len(history), 1)
+            self.assertEqual(history[0]["values"]["bill_total"], 101)
+            self.assertEqual(history[0]["source"], "manual")
+
+    def test_rejects_non_finite_json_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = SnapshotStore(Path(tmp) / "history.db")
+            with self.assertRaises(ValueError):
+                store.save("gas", "2026-11", "NOV-DIC 2026", "2026-12-01",
+                           {"bill_total": float("nan")})
+
 
 if __name__ == "__main__":
     unittest.main()
