@@ -47,3 +47,11 @@ La risposta contiene `supply` e `records`; ogni record include periodo, data di 
 ## Stato della migrazione
 
 Questo archivio è il nuovo formato interno dell'integrazione. La migrazione dai database esistenti `bollette.db` e `bollette_gas.db` richiede ancora l'ispezione del loro schema effettivo e sarà realizzata come procedura di importazione non distruttiva. Non cancellare i database legacy.
+
+## Snapshot automatici di fine bimestre
+
+Con una fornitura configurata, l'integrazione controlla il calendario alle 23:59. L'ultimo giorno dei mesi pari (febbraio, aprile, giugno, agosto, ottobre e dicembre) salva i valori live del relativo periodo con fonte `automatic`.
+
+I binding predefiniti leggono i sensori di calcolo correnti, non i sensori "Vista" che cambiano quando si seleziona un periodo storico. Se il totale bolletta non è disponibile, lo snapshot automatico viene saltato e registrato nel log: non viene salvato un totale fittizio pari a zero.
+
+Lo snapshot automatico è per fornitura e periodo; un successivo snapshot manuale dello stesso periodo aggiorna il record, mantenendo il modello di un record per bimestre.
