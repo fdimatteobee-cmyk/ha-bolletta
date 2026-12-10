@@ -1,4 +1,5 @@
 import tempfile
+from contextlib import closing
 import unittest
 from datetime import date
 from pathlib import Path
@@ -87,7 +88,7 @@ class StorageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             legacy = root / "bollette.db"
-            with __import__("sqlite3").connect(legacy) as conn:
+            with closing(__import__("sqlite3").connect(legacy)) as conn, conn:
                 conn.execute("""
                     CREATE TABLE bollette_storico (
                         period_key TEXT PRIMARY KEY, period_label TEXT,
