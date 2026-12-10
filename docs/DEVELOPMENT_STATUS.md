@@ -18,7 +18,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 
 ## Limiti ancora aperti
 
-- L'editor opzioni JSON è provvisorio; manca il configuratore guidato per ogni input.
+- La configurazione degli input numerici è ora guidata, una voce alla volta, con selettori nativi per entità, valore fisso e formula.
 - L'importatore legacy è stato testato con fixture sintetiche, non ancora con una copia reale dei database dell'utente.
 - Le formule tariffarie di calcolo non sono definite nel configuration.yaml disponibile: sono richiamati sensori di calcolo esterni. Non vengono inventate.
 - Le card Lovelace e i relativi editor visuali non sono ancora implementati.
