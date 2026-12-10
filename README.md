@@ -25,7 +25,7 @@ The original electricity card is preserved byte-for-byte in `legacy/electricity-
 - Non-destructive, atomic import from the legacy electricity and gas SQLite tables.
 - Initial electricity Lovelace wrapper that reuses the original `custom:button-card` source, with synthetic legacy states, historical navigation and a visual editor for the initial period.
 - Static frontend resource serving and deterministic generated JS module committed by CI.
-- 25 core tests plus Node-based frontend behavior tests; GitHub Actions on Python 3.12 and 3.13 checks Python compilation, both JavaScript modules and card navigation/data selection.
+- 26 core tests plus Node-based frontend behavior tests; GitHub Actions on Python 3.12 and 3.13 checks Python compilation, both JavaScript modules and card navigation/data selection.
 
 ## Not implemented yet
 
