@@ -168,6 +168,13 @@ assert.equal(
   "110",
   "chart selection renders the matching historical total"
 );
+
+await childCard.hass.callService("input_select", "select_previous", {
+  entity_id: "input_select.bolletta_periodo_visualizzato",
+  cycle: false,
+});
+assert.equal(card._selectedKey, "2026-09", "select_previous navigates back toward the current period");
+
 assert.ok(calls.every((call) => call.domain === "bolletta" && call.service === "get_history" && call.returnResponse));
 
 const latestCard = new Card();
