@@ -58,3 +58,31 @@ Il wrapper Lovelace dovrà quindi:
 ## Blocco noto
 
 Il frontend non può essere considerato completo finché il backend non fornisce la lettura storica per periodo e la serie annuale, e finché non è disponibile un ambiente Home Assistant di test per verificare il rendering reale di `custom:button-card`. La card gas e le quattro automazioni richiedono inoltre l'archiviazione dei rispettivi sorgenti originali prima del porting.
+
+## Strategia tecnica del wrapper (verificata sulla documentazione HA)
+
+La documentazione ufficiale del frontend conferma che una custom card può creare una card interna tramite `window.loadCardHelpers()` e `helpers.createCardElement(config)`, assegnandole l'oggetto `hass`. Questo permette di mantenere il renderer `custom:button-card` e i suoi template JavaScript originali, invece di duplicare il layout in un nuovo componente.
+
+### Decisioni vincolanti
+
+- Il wrapper non deve ricostruire HTML, CSS, SVG o grafici della card elettrica.
+- La configurazione originale deve essere convertita in un oggetto JavaScript in fase di build, non interpretata con un parser YAML globale non documentato nel browser.
+- La conversione deve essere deterministica e verificabile: il file YAML in `legacy/` resta la fonte canonica; l'artefatto JS è generato e non modificato a mano.
+- Il wrapper deve creare la card figlia attraverso `loadCardHelpers`, impostare `hass` a ogni aggiornamento e propagare gli errori leggibili se la risorsa `custom:button-card` non è disponibile.
+- Il wrapper deve clonare la configurazione prima di applicare qualsiasi sostituzione: Home Assistant congela la configurazione ricevuta dalla dashboard.
+- La risorsa frontend va servita tramite `hass.http.async_register_static_paths` e registrata come modulo Lovelace; la registrazione deve essere idempotente e non deve duplicare risorse ai reload dell'integrazione.
+
+### Dati e navigazione
+
+La card figlia originale legge lo stato globale tramite espressioni `states['...']`. Un semplice cambio della proprietà `entity` non è sufficiente: il wrapper deve fornire un set coerente di stati compatibili con gli ID legacy, inclusi periodo selezionato e serie annuale. La sorgente storica deve essere la stessa per totale, dettagli e grafico.
+
+La chiamata a `bolletta.get_history` è un servizio con risposta obbligatoria. Il frontend dovrà usare una chiamata di servizio con `return_response: true`, gestire caricamento/errore e aggiornare la card figlia solo dopo aver ricevuto la risposta. I pulsanti precedente/successivo e le barre dovranno aggiornare `period_key` e richiedere nuovamente la vista; non è accettabile limitarsi a cambiare l'evidenziazione.
+
+### Editor visuale
+
+La card elettrica e quella gas avranno editor separati. Ogni editor deve produrre `config-changed` con configurazione completa e includere almeno la scelta della fornitura e l'associazione delle entità richieste. Nessuna configurazione essenziale deve dipendere dall'editor YAML. I valori fissi e le formule sono già configurati nel wizard dell'integrazione: l'editor Lovelace non deve duplicare o sovrascrivere tali regole.
+
+### Blocco di fedeltà
+
+La strategia di riuso è stata verificata a livello di API pubblica documentata, ma non ancora in un'istanza HA. Restano da verificare la disponibilità effettiva di `custom:button-card`, la propagazione degli stati sintetici alla card figlia, il comportamento delle azioni di navigazione e il confronto screenshot. Nessuna dichiarazione di fedeltà visiva è valida prima di questi test.
+
