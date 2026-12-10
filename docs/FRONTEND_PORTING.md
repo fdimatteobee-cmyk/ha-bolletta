@@ -78,6 +78,8 @@ La card figlia originale legge lo stato globale tramite espressioni `states['...
 
 La chiamata a `bolletta.get_history` è un servizio con risposta obbligatoria. Il frontend dovrà usare una chiamata di servizio con `return_response: true`, gestire caricamento/errore e aggiornare la card figlia solo dopo aver ricevuto la risposta. I pulsanti precedente/successivo e le barre dovranno aggiornare `period_key` e richiedere nuovamente la vista; non è accettabile limitarsi a cambiare l'evidenziazione.
 
+Il servizio espone anche `current_period`, `current_values` e `current_errors`. Sono dati live separati dagli snapshot: il wrapper li userà soltanto quando il periodo selezionato coincide con `current_period.period_key`. Per un periodo passato userà solo il record `selected`; se manca, dovrà mostrare uno stato senza dati e non ripiegare sui sensori live. Questo copre anche il caso in cui il bimestre corrente non abbia ancora uno snapshot.
+
 ### Editor visuale
 
 La card elettrica e quella gas avranno editor separati. Ogni editor deve produrre `config-changed` con configurazione completa e includere almeno la scelta della fornitura e l'associazione delle entità richieste. Nessuna configurazione essenziale deve dipendere dall'editor YAML. I valori fissi e le formule sono già configurati nel wizard dell'integrazione: l'editor Lovelace non deve duplicare o sovrascrivere tali regole.
