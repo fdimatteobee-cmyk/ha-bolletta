@@ -6,6 +6,9 @@ import math
 from typing import Any, Mapping
 
 
+MAX_ABS_INPUT = 1e15
+
+
 @dataclass(frozen=True)
 class InputSpec:
     """A value can be fixed, read from an HA entity, or calculated by a formula."""
@@ -28,8 +31,9 @@ class InputSpec:
         if mode == "formula" and not raw.get("formula"):
             raise ValueError("Formula input requires formula")
         numeric_value = float(value) if value is not None else None
-        if mode == "fixed" and numeric_value is not None and not math.isfinite(numeric_value):
-            raise ValueError("Fixed input must be a finite number")
+        if mode == "fixed" and numeric_value is not None:
+            if not math.isfinite(numeric_value) or abs(numeric_value) > MAX_ABS_INPUT:
+                raise ValueError("Fixed input must be finite and within the supported numeric range")
         return cls(mode=mode, value=numeric_value,
                    entity_id=raw.get("entity_id"), formula=raw.get("formula"))
 
@@ -48,8 +52,8 @@ def resolve_input(spec: InputSpec, entity_states: Mapping[str, Any], variables: 
             value = float(raw)
         except (TypeError, ValueError) as err:
             raise ValueError(f"Entity {spec.entity_id} is not numeric: {raw!r}") from err
-        if not math.isfinite(value):
-            raise ValueError(f"Entity {spec.entity_id} is not a finite number: {raw!r}")
+        if not math.isfinite(value) or abs(value) > MAX_ABS_INPUT:
+            raise ValueError(f"Entity {spec.entity_id} is outside the supported numeric range: {raw!r}")
         return value
     if spec.mode == "formula":
         from .formula import evaluate_formula
