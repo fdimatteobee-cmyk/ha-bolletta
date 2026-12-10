@@ -63,7 +63,7 @@ All'avvio, se il nuovo archivio di una fornitura è vuoto, l'integrazione tenta 
 
 ## Snapshot automatici di fine bimestre
 
-Con una fornitura configurata, l'integrazione controlla il calendario alle 23:59. L'ultimo giorno dei mesi pari (febbraio, aprile, giugno, agosto, ottobre e dicembre) salva i valori live del relativo periodo con fonte `automatic`.
+Con una fornitura configurata, l'integrazione controlla il calendario alle 23:55 (ora locale di Home Assistant). L'ultimo giorno dei mesi pari (febbraio, aprile, giugno, agosto, ottobre e dicembre) salva i valori live del relativo periodo con fonte `automatic`.
 
 I binding predefiniti leggono i sensori di calcolo correnti, non i sensori "Vista" che cambiano quando si seleziona un periodo storico. Se il totale bolletta non è disponibile, lo snapshot automatico viene saltato e registrato nel log: non viene salvato un totale fittizio pari a zero.
 
