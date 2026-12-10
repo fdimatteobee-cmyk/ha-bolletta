@@ -12,9 +12,10 @@
 - Config flow per una fornitura luce e una gas.
 - Options flow guidato per configurare ogni input numerico senza JSON manuale.
 - Sensori nativi e binding iniziali ai sensori di calcolo correnti esistenti.
-- Servizi snapshot manuale/import e lettura storico.
+- Servizi snapshot manuale/import e lettura storico, con record selezionato esplicito, periodi disponibili e serie cronologica degli ultimi sei bimestri.
 - Snapshot automatico a fine bimestre.
 - Importatore non distruttivo dai due database SQLite legacy.
+- Audit delle dipendenze della card elettrica e helper/test per costruire la vista storico senza mescolare i periodi.
 
 Da completare: test su copie reali dei database, test end-to-end con Home Assistant e migrazione validata con rollback.
 
