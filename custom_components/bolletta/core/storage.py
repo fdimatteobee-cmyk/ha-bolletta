@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -24,7 +25,7 @@ class SnapshotStore:
     def __init__(self, path: str | Path):
         self.path = str(path)
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             conn.executescript(_SCHEMA)
 
     def _connect(self) -> sqlite3.Connection:
@@ -36,16 +37,17 @@ class SnapshotStore:
              payload: Mapping[str, Any], source: str = "automatic") -> None:
         if supply not in {"electricity", "gas"}:
             raise ValueError("supply must be electricity or gas")
-        with self._connect() as conn:
-            conn.execute("""INSERT INTO snapshots VALUES (?, ?, ?, ?, ?, ?)
-              ON CONFLICT(supply, period_key) DO UPDATE SET
-              period_label=excluded.period_label, captured_at=excluded.captured_at,
-              source=excluded.source, payload_json=excluded.payload_json""",
-              (supply, period_key, period_label, captured_at, source,
-               json.dumps(dict(payload), ensure_ascii=False, allow_nan=False)))
+        with closing(self._connect()) as conn:
+            with conn:
+                conn.execute("""INSERT INTO snapshots VALUES (?, ?, ?, ?, ?, ?)
+                  ON CONFLICT(supply, period_key) DO UPDATE SET
+                  period_label=excluded.period_label, captured_at=excluded.captured_at,
+                  source=excluded.source, payload_json=excluded.payload_json""",
+                  (supply, period_key, period_label, captured_at, source,
+                   json.dumps(dict(payload), ensure_ascii=False, allow_nan=False)))
 
     def get(self, supply: str, period_key: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             row = conn.execute("SELECT * FROM snapshots WHERE supply=? AND period_key=?",
                                (supply, period_key)).fetchone()
         if row is None:
@@ -55,7 +57,7 @@ class SnapshotStore:
                 "source": row["source"], "values": json.loads(row["payload_json"])}
 
     def list(self, supply: str, limit: int = 6) -> list[dict[str, Any]]:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             rows = conn.execute("SELECT * FROM snapshots WHERE supply=? ORDER BY period_key DESC LIMIT ?",
                                 (supply, limit)).fetchall()
         return [{"supply": row["supply"], "period_key": row["period_key"],
