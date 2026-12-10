@@ -5,7 +5,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
-from .const import DOMAIN, SUPPLIES
+from .const import DOMAIN, SUPPLIES, LEGACY_ENTITY_DEFAULTS
 
 class BollettaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -18,7 +18,7 @@ class BollettaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_create_entry(
                 title=name,
                 data={"supply": user_input["supply"], "name": name},
-                options={"inputs": {}},
+                options={"inputs": {key: {"mode": "entity", "entity_id": entity_id} for key, entity_id in LEGACY_ENTITY_DEFAULTS[user_input["supply"]].items()}},
             )
         schema = vol.Schema({
             vol.Required("name"): str,
