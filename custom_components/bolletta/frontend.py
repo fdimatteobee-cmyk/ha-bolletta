@@ -10,7 +10,7 @@ from .const import DOMAIN
 
 
 async def async_register_frontend(hass: HomeAssistant) -> None:
-    """Serve the custom card and its generated legacy configuration module."""
+    """Serve both cards and their generated legacy configuration modules."""
     domain_data = hass.data.setdefault(DOMAIN, {})
     if domain_data.get("frontend_registered"):
         return
@@ -18,7 +18,9 @@ async def async_register_frontend(hass: HomeAssistant) -> None:
     www = Path(__file__).parent / "www"
     assets = (
         ("bolletta-card.js", "/bolletta/bolletta-card.js"),
+        ("bolletta-gas-card.js", "/bolletta/bolletta-gas-card.js"),
         ("legacy-electricity-config.js", "/bolletta/legacy-electricity-config.js"),
+        ("legacy-gas-config.js", "/bolletta/legacy-gas-config.js"),
     )
     missing = [name for name, _ in assets if not (www / name).is_file()]
     if missing:
