@@ -55,9 +55,15 @@ Il wrapper Lovelace dovrà quindi:
 - Il totale, i dettagli, le percentuali e il grafico sono calcolati dallo stesso record di periodo.
 - La verifica grafica confronta screenshot a parità di viewport e dati. Fino a tale verifica non si dichiara raggiunta la fedeltà pixel-level.
 
+## Stato del wrapper elettricità
+
+È stato aggiunto `custom_components/bolletta/www/bolletta-card.js`: crea la card figlia dal modulo generato, passa gli stati legacy sintetici, intercetta i tre servizi `input_select` usati dalla card e inoltra la navigazione al servizio storico. Il wrapper mostra il bimestre corrente o l'ultimo snapshot all'apertura e mantiene distinti i dati live dagli snapshot. L'editor visuale permette di scegliere il periodo iniziale. La risorsa principale è servita dall'integrazione; la registrazione in Lovelace è descritta in `docs/FRONTEND_INSTALL.md`.
+
+Il servizio storico normalizza anche i nomi delle colonne importate dai vecchi database (ad esempio `totale_bolletta_stimata`) verso il contratto `bill_total`, così i vecchi snapshot possono essere letti dalla card senza migrare o riscrivere il database sorgente.
+
 ## Blocco noto
 
-Il frontend non può essere considerato completo finché il backend non fornisce la lettura storica per periodo e la serie annuale, e finché non è disponibile un ambiente Home Assistant di test per verificare il rendering reale di `custom:button-card`. La card gas e le quattro automazioni richiedono inoltre l'archiviazione dei rispettivi sorgenti originali prima del porting.
+Il wrapper non è ancora verificato in un'istanza Home Assistant reale. Restano da provare il caricamento dinamico di `custom:button-card`, l'API di risposta del servizio, la propagazione degli stati sintetici, la navigazione e il confronto screenshot. La card gas e le quattro automazioni richiedono inoltre l'archiviazione dei rispettivi sorgenti originali prima del porting.
 
 ## Strategia tecnica del wrapper (verificata sulla documentazione HA)
 
