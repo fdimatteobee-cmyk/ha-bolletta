@@ -39,14 +39,22 @@ Servizio con risposta, per recuperare gli ultimi periodi:
     action: bolletta.get_history
     data:
       supply: gas
-      limit: 6
+      limit: 12
+      period_key: "2026-09"
     response_variable: history
 
-La risposta contiene `supply` e `records`; ogni record include periodo, data di acquisizione, fonte e mappa `values`.
+La risposta contiene:
+
+- `supply` e `records`: gli snapshot richiesti, dal più recente al meno recente;
+- `selected`: lo snapshot del `period_key` richiesto; se `period_key` è omesso, viene selezionato il più recente. Se la chiave richiesta non esiste, il valore è `null` (nessun fallback silenzioso);
+- `chart`: fino agli ultimi sei periodi in ordine cronologico, con `period_key`, `period_label` e `total` numerico (o `null` se non disponibile);
+- `available_periods`: elenco cronologico delle chiavi e delle etichette disponibili tra i record restituiti.
+
+Il servizio usa un unico record selezionato per i dettagli e una serie ordinata per il grafico, evitando di mescolare i valori di periodi diversi. Il limite accetta da 1 a 120; il default è 12.
 
 ## Stato della migrazione
 
-Questo archivio è il nuovo formato interno dell'integrazione. La migrazione dai database esistenti `bollette.db` e `bollette_gas.db` richiede ancora l'ispezione del loro schema effettivo e sarà realizzata come procedura di importazione non distruttiva. Non cancellare i database legacy.
+All'avvio, se il nuovo archivio di una fornitura è vuoto, l'integrazione tenta l'importazione non distruttiva dai database legacy `bollette.db` e `bollette_gas.db`. Le sorgenti vengono aperte in sola lettura e non vengono cancellate o modificate. Non cancellare i database legacy.
 
 ## Snapshot automatici di fine bimestre
 
