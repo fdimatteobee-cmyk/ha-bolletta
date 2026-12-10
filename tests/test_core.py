@@ -83,6 +83,16 @@ class PeriodTests(unittest.TestCase):
         self.assertEqual([p.key for p in periods], ["2025-03", "2025-05", "2025-07", "2025-09", "2025-11", "2026-01"])
 
 
+    def test_every_month_maps_to_expected_bimonth(self):
+        expected = {
+            1: "2026-01", 2: "2026-01", 3: "2026-03", 4: "2026-03",
+            5: "2026-05", 6: "2026-05", 7: "2026-07", 8: "2026-07",
+            9: "2026-09", 10: "2026-09", 11: "2026-11", 12: "2026-11",
+        }
+        for month, key in expected.items():
+            with self.subTest(month=month):
+                self.assertEqual(BillingPeriod.containing(date(2026, month, 1)).key, key)
+
 class StorageTests(unittest.TestCase):
     def test_snapshot_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
