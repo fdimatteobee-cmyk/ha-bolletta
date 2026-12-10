@@ -123,6 +123,24 @@ assert.equal(childCard.hass.states["sensor.bolletta_gas_vista_totale"].state, "1
 assert.equal(childCard.hass.states["sensor.bolletta_gas_vista_consumi"].state, "320");
 assert.equal(childCard.hass.states["sensor.bolletta_gas_commercializzazione_fissa"].state, "10");
 assert.equal(childCard.hass.states["sensor.bolletta_gas_rete_fissa"].state, "6");
+for (const [metric, value] of Object.entries(historyResponse.current_values)) {
+  const entityId = {
+    bill_total: "sensor.bolletta_gas_vista_totale",
+    consumption: "sensor.bolletta_gas_vista_consumi",
+    consumption_cost: "sensor.bolletta_gas_vista_subtotale_consumi",
+    supply_cost: "sensor.bolletta_gas_vista_vendita",
+    network_cost: "sensor.bolletta_gas_vista_rete_oneri",
+    fixed_costs: "sensor.bolletta_gas_vista_costi_fissi",
+    fixed_fee: "sensor.bolletta_gas_commercializzazione_fissa",
+    network_fixed_fee: "sensor.bolletta_gas_rete_fissa",
+    taxable_amount: "sensor.bolletta_gas_vista_imponibile",
+    taxes_total: "sensor.bolletta_gas_vista_imposte_iva",
+    vat: "sensor.bolletta_gas_vista_iva",
+    excise: "sensor.bolletta_gas_vista_accise",
+  }[metric];
+  assert.equal(childCard.hass.states[entityId].state, String(value), `current ${metric} is mapped to its original card entity`);
+}
+
 assert.equal(
   childCard.hass.states["sensor.periodo_bolletta_gas_corrente"].state,
   "NOVEMBRE-DICEMBRE 2026",
@@ -144,6 +162,24 @@ assert.equal(card._selectedKey, "2026-09");
 assert.equal(childCard.hass.states["sensor.bolletta_gas_vista_totale"].state, "125");
 assert.equal(childCard.hass.states["sensor.bolletta_gas_commercializzazione_fissa"].state, "9");
 assert.equal(childCard.hass.states["sensor.bolletta_gas_rete_fissa"].state, "6");
+for (const [metric, value] of Object.entries(records[0].values)) {
+  const entityId = {
+    bill_total: "sensor.bolletta_gas_vista_totale",
+    consumption: "sensor.bolletta_gas_vista_consumi",
+    consumption_cost: "sensor.bolletta_gas_vista_subtotale_consumi",
+    supply_cost: "sensor.bolletta_gas_vista_vendita",
+    network_cost: "sensor.bolletta_gas_vista_rete_oneri",
+    fixed_costs: "sensor.bolletta_gas_vista_costi_fissi",
+    fixed_fee: "sensor.bolletta_gas_commercializzazione_fissa",
+    network_fixed_fee: "sensor.bolletta_gas_rete_fissa",
+    taxable_amount: "sensor.bolletta_gas_vista_imponibile",
+    taxes_total: "sensor.bolletta_gas_vista_imposte_iva",
+    vat: "sensor.bolletta_gas_vista_iva",
+    excise: "sensor.bolletta_gas_vista_accise",
+  }[metric];
+  assert.equal(childCard.hass.states[entityId].state, String(value), `historical ${metric} is mapped to its original card entity`);
+}
+
 
 await childCard.hass.callService("input_select", "select_option", {
   entity_id: "input_select.bolletta_gas_periodo_visualizzato",
