@@ -17,8 +17,14 @@ class BollettaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._abort_if_unique_id_configured()
             return self.async_create_entry(
                 title=name,
-                data={"supply": user_input["supply"], "name": name},
-                options={"inputs": {key: {"mode": "entity", "entity_id": entity_id} for key, entity_id in LEGACY_ENTITY_DEFAULTS[user_input["supply"]].items()}},
+                data={
+                    "supply": user_input["supply"],
+                    "name": name,
+                    "inputs": {
+                        key: {"mode": "entity", "entity_id": entity_id}
+                        for key, entity_id in LEGACY_ENTITY_DEFAULTS[user_input["supply"]].items()
+                    },
+                },
             )
         schema = vol.Schema({
             vol.Required("name"): str,
