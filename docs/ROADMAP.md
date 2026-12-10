@@ -2,7 +2,7 @@
 
 ## Phase 0 — sorgenti e primitive di dominio — completata
 
-- Card elettricità e configurazione originale conservate come riferimenti immutabili.
+- Card elettricità, card gas, quattro automazioni e configurazione originale conservate come riferimenti.
 - Chiavi dati interne indipendenti dagli entity_id legacy.
 - Valutatore formule sicuro, risoluzione input entity/fixed/formula, periodi bimestrali e archivio snapshot SQLite.
 - Test unitari del core e CI Python 3.12/3.13.
@@ -15,15 +15,15 @@
 - Servizi snapshot manuale/import e lettura storico, con record selezionato esplicito, periodi disponibili, serie cronologica degli ultimi sei bimestri e valori live separati per il bimestre corrente.
 - Snapshot automatico a fine bimestre.
 - Importatore non distruttivo dai due database SQLite legacy.
-- Audit delle dipendenze della card elettrica e helper/test per costruire la vista storico senza mescolare i periodi.
+- Audit delle dipendenze delle card e helper/test per costruire la vista storico senza mescolare i periodi.
 
 Da completare: test su copie reali dei database, test end-to-end con Home Assistant e migrazione validata con rollback.
 
 ## Phase 2 — recupero completo delle fonti
 
+- Card elettricità, card gas e quattro automazioni originali archiviate nel repository.
 - Definizioni originali dei sensori/formule tariffarie di luce e gas, non incluse nel configuration.yaml recuperato.
 - Script `init_bollette_db.py`, `snapshot_bolletta.py`, `snapshot_bolletta_gas.py`.
-- Verifica e archiviazione nel repository della card gas e delle quattro automazioni già condivise nella conversazione.
 - Verifica delle opzioni input_select e delle unità di misura, inclusa la distinzione tra m³ e Smc.
 
 ## Phase 3 — frontend Lovelace
