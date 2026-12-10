@@ -42,8 +42,20 @@ async def _async_read_values(hass, entry, metric_defs):
             values[key] = None
             continue
         try:
-            values[key] = resolve_input(InputSpec.from_mapping(raw), entity_states, values)
-        except (ValueError, TypeError, ArithmeticError) as err:
+            if key == "period_label":
+                mode = raw.get("mode", "entity")
+                if mode == "fixed":
+                    values[key] = str(raw["value"])
+                elif mode == "entity":
+                    state = hass.states.get(raw["entity_id"])
+                    if state is None:
+                        raise ValueError(f"Entity {raw['entity_id']} is missing")
+                    values[key] = state.state
+                else:
+                    raise ValueError("Il periodo accetta solo una sorgente entity o fixed")
+            else:
+                values[key] = resolve_input(InputSpec.from_mapping(raw), entity_states, values)
+        except (ValueError, TypeError, ArithmeticError, KeyError) as err:
             values[key] = None
             errors[key] = str(err)
     return {"values": values, "errors": errors}
