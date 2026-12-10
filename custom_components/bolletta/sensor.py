@@ -51,7 +51,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         _LOGGER.info("Saved automatic %s snapshot for %s", supply, period.label)
 
     entry.async_on_unload(
-        async_track_time_change(hass, _save_period_snapshot, hour=23, minute=59, second=0)
+        async_track_time_change(hass, _save_period_snapshot, hour=23, minute=55, second=0)
     )
 
     async_add_entities(
