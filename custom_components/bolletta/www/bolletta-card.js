@@ -33,7 +33,7 @@ const MONTH_LABELS = [
 const SHORT_LABELS = ["GEN-FEB", "MAR-APR", "MAG-GIU", "LUG-AGO", "SET-OTT", "NOV-DIC"];
 
 function periodOrdinal(key) {
-  const match = /^(\\d{4})-(\\d{2})$/.exec(key || "");
+  const match = /^(\d{4})-(\d{2})$/.exec(key || "");
   if (!match) return null;
   const year = Number(match[1]);
   const month = Number(match[2]);
