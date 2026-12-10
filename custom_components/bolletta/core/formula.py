@@ -6,6 +6,7 @@ abs(), min(), max(), round(). No attribute access, indexing, imports or Python e
 from __future__ import annotations
 
 import ast
+import math
 import operator
 from typing import Mapping
 
@@ -30,11 +31,17 @@ def evaluate_formula(expression: str, variables: Mapping[str, float]) -> float:
         if isinstance(node, ast.Expression):
             return visit(node.body)
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
-            return float(node.value)
+            result = float(node.value)
+            if not math.isfinite(result):
+                raise FormulaError("Formula values must be finite numbers")
+            return result
         if isinstance(node, ast.Name):
             if node.id not in variables:
                 raise FormulaError(f"Unknown variable: {node.id}")
-            return float(variables[node.id])
+            result = float(variables[node.id])
+            if not math.isfinite(result):
+                raise FormulaError(f"Variable {node.id} is not a finite number")
+            return result
         if isinstance(node, ast.BinOp) and type(node.op) in _BINOPS:
             left, right = visit(node.left), visit(node.right)
             if isinstance(node.op, ast.Pow) and abs(right) > 12:
@@ -43,17 +50,23 @@ def evaluate_formula(expression: str, variables: Mapping[str, float]) -> float:
                 result = _BINOPS[type(node.op)](left, right)
             except (ArithmeticError, OverflowError) as err:
                 raise FormulaError(str(err)) from err
-            if abs(result) > 1e15:
-                raise FormulaError("Formula result is outside the supported range")
+            if not math.isfinite(result) or abs(result) > 1e15:
+                raise FormulaError("Formula result is outside the supported finite range")
             return float(result)
         if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY:
-            return float(_UNARY[type(node.op)](visit(node.operand)))
+            result = float(_UNARY[type(node.op)](visit(node.operand)))
+            if not math.isfinite(result):
+                raise FormulaError("Formula result must be finite")
+            return result
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _FUNCS and not node.keywords:
             args = [visit(arg) for arg in node.args]
             if node.func.id == "round" and len(args) == 2:
                 args[1] = int(args[1])
             try:
-                return float(_FUNCS[node.func.id](*args))
+                result = float(_FUNCS[node.func.id](*args))
+                if not math.isfinite(result):
+                    raise FormulaError("Formula result must be finite")
+                return result
             except (TypeError, ValueError, ArithmeticError) as err:
                 raise FormulaError(str(err)) from err
         raise FormulaError(f"Unsupported formula element: {type(node).__name__}")
