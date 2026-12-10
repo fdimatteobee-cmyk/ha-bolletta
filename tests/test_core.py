@@ -225,6 +225,15 @@ class StorageTests(unittest.TestCase):
 
 
 class MetricContractTests(unittest.TestCase):
+    def test_every_metric_has_a_legacy_entity_binding(self):
+        for supply, metrics in METRICS.items():
+            with self.subTest(supply=supply):
+                self.assertEqual(set(metrics), set(LEGACY_ENTITY_DEFAULTS[supply]))
+                self.assertTrue(all(
+                    entity_id.startswith("sensor.")
+                    for entity_id in LEGACY_ENTITY_DEFAULTS[supply].values()
+                ))
+
     def test_gas_fixed_fee_metrics_match_legacy_live_entities(self):
         self.assertIn("fixed_fee", METRICS["gas"])
         self.assertIn("network_fixed_fee", METRICS["gas"])
