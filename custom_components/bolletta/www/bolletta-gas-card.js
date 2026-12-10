@@ -314,8 +314,8 @@ class BollettaGasCard extends HTMLElement {
       editable: false,
     });
     synthetic[PERIOD_SENSOR] = makeState(PERIOD_SENSOR, data.current_period.period_label, {
-      period_key: this._selectedKey,
-      is_current: isCurrent,
+      period_key: data.current_period.period_key,
+      is_current: true,
     });
 
     const currentOrdinal = periodOrdinal(data.current_period.period_key);
