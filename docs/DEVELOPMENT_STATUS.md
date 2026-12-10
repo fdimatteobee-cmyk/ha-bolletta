@@ -1,25 +1,29 @@
-# Development status
+# Stato dello sviluppo
 
-This repository is being migrated from an existing Home Assistant package and Lovelace YAML into a dedicated integration.
+La repository sta migrando una configurazione Home Assistant esistente verso un'integrazione dedicata.
 
-## Current milestone
+## Milestone completate in questo branch
 
-Repository metadata and hygiene:
+- Manifest Home Assistant e metadati HACS.
+- Config flow per creare una fornitura luce o gas.
+- Piattaforma sensori nativi con una voce per ciascun dato previsto.
+- Binding iniziali ai sensori legacy "Vista" già presenti nella configurazione dell'utente.
+- Periodo selezionato esposto come sensore testuale.
+- Override per input numerici: entità, valore fisso o formula aritmetica sicura.
+- Reload dell'integrazione quando cambiano le opzioni.
+- Traduzioni italiane.
+- GitHub Actions: compilazione e test unitari del core superati sul branch.
+- File YAML originali preservati come riferimenti immutabili.
 
-- Home Assistant integration manifest added.
-- HACS repository metadata added.
-- Python cache/build artifacts excluded from future commits.
-- Existing legacy YAML sources remain immutable reference material.
+## Limiti attuali
 
-## Not ready for installation
+- L'editor opzioni JSON è provvisorio; manca il configuratore guidato per ogni input.
+- Non sono ancora implementati snapshot, import storico, migrazione SQLite e servizi.
+- Le formule tariffarie originali non sono definite nel file di configurazione disponibile: non vanno inventate.
+- Mancano le due card Lovelace e i rispettivi editor visuali.
+- La card gas e le quattro automazioni sono state condivise nella conversazione precedente, ma i relativi messaggi originali non sono presenti tra gli allegati/file recuperabili in questa sessione. Vanno recuperati prima del porting, senza ricostruzioni grafiche o funzionali arbitrarie.
+- Non è ancora stato eseguito un test end-to-end su una vera installazione Home Assistant.
 
-The manifest is metadata, not proof of a functioning integration. The following work remains before installation in a live Home Assistant instance:
+## Stato release
 
-1. Recover and document all original calculation inputs and formulas.
-2. Implement the integration config flow and options flow.
-3. Implement the calculation coordinator and sensor entities.
-4. Implement history/snapshot import and migration from the existing SQLite databases.
-5. Port both Lovelace cards without visual redesign and add visual editors.
-6. Add automated tests against supported Home Assistant versions and a real migration fixture.
-
-Do not publish a release or install this development branch as a working integration.
+**Non installare ancora in un'istanza Home Assistant di produzione e non pubblicare una release HACS.** Il branch è una milestone di backend iniziale, non un prodotto completo.
