@@ -10,12 +10,13 @@ import math
 import operator
 from typing import Mapping
 
+from .inputs import MAX_ABS_INPUT
+
 _BINOPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
            ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv,
            ast.Mod: operator.mod, ast.Pow: operator.pow}
 _UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg}
 _FUNCS = {"abs": abs, "min": min, "max": max, "round": round}
-_MAX_ABS_RESULT = 1e15
 
 
 class FormulaError(ValueError):
@@ -33,7 +34,7 @@ def evaluate_formula(expression: str, variables: Mapping[str, float]) -> float:
             return visit(node.body)
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
             result = float(node.value)
-            if not math.isfinite(result) or abs(result) > _MAX_ABS_RESULT:
+            if not math.isfinite(result) or abs(result) > MAX_ABS_INPUT:
                 raise FormulaError("Formula values must be finite and within the supported range")
             return result
         if isinstance(node, ast.Name):
