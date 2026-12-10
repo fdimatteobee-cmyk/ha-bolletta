@@ -59,7 +59,7 @@ Il wrapper Lovelace dovrà quindi:
 
 È stato aggiunto `custom_components/bolletta/www/bolletta-card.js`: crea la card figlia dal modulo generato, passa gli stati legacy sintetici, intercetta i tre servizi `input_select` usati dalla card e inoltra la navigazione al servizio storico. Il wrapper mostra il bimestre corrente o l'ultimo snapshot all'apertura e mantiene distinti i dati live dagli snapshot. L'editor visuale permette di scegliere il periodo iniziale. La risorsa principale è servita dall'integrazione; la registrazione in Lovelace è descritta in `docs/FRONTEND_INSTALL.md`.
 
-Il servizio storico normalizza anche i nomi delle colonne importate dai vecchi database (ad esempio `totale_bolletta_stimata`) verso il contratto `bill_total`, così i vecchi snapshot possono essere letti dalla card senza migrare o riscrivere il database sorgente.
+Il servizio storico normalizza anche i nomi delle colonne importate dai vecchi database (ad esempio `totale_bolletta_stimata`) verso il contratto `bill_total`, così i vecchi snapshot possono essere letti dalla card senza migrare o riscrivere il database sorgente. La navigazione include anche i bimestri di calendario senza snapshot: in quel caso la card segnala l'assenza dei dati ma resta visibile, così si può continuare a navigare senza restare bloccati.
 
 ## Blocco noto
 
