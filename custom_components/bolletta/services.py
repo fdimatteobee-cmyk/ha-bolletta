@@ -12,7 +12,7 @@ from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN
 from .core.storage import SnapshotStore
-from .core.history import build_history_view
+from .core.history import build_history_view, normalize_history_records
 from .core.migration import import_legacy_database
 from .core.periods import BillingPeriod
 
@@ -72,6 +72,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         supply = call.data["supply"]
         limit = call.data.get("limit", 6)
         records = await hass.async_add_executor_job(store.list, supply, limit)
+        records = normalize_history_records(records)
         view = build_history_view(records, call.data.get("period_key"), count=min(limit, 6))
 
         # Keep the current live calculation separate from persisted historical data.
