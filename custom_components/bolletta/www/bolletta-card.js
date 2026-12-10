@@ -200,8 +200,8 @@ class BollettaElectricityCard extends HTMLElement {
     this._loading = true;
     this._refreshPromise = (async () => {
       try {
-        const data = await this._callHistory(this._selectedKey);
         this._lastRefreshAt = Date.now();
+        const data = await this._callHistory(this._selectedKey);
         const currentKey = data.current_period.period_key;
         if (!this._selectedKey) {
           this._selectedKey = this._config.initial_period === "latest"
