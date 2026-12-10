@@ -10,6 +10,7 @@ from custom_components.bolletta.core.inputs import InputSpec, resolve_input
 from custom_components.bolletta.core.migration import import_legacy_database
 from custom_components.bolletta.core.periods import BillingPeriod, recent_periods
 from custom_components.bolletta.core.storage import SnapshotStore
+from custom_components.bolletta.const import LEGACY_ENTITY_DEFAULTS, METRICS
 
 
 class FormulaTests(unittest.TestCase):
@@ -217,6 +218,20 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(record["values"]["period_order"], 202609)
             self.assertEqual(record["values"]["period_start"], "2026-09-01")
             self.assertEqual(record["values"]["period_end"], "2026-10-31")
+
+
+class MetricContractTests(unittest.TestCase):
+    def test_gas_fixed_fee_metrics_match_legacy_live_entities(self):
+        self.assertIn("fixed_fee", METRICS["gas"])
+        self.assertIn("network_fixed_fee", METRICS["gas"])
+        self.assertEqual(
+            LEGACY_ENTITY_DEFAULTS["gas"]["fixed_fee"],
+            "sensor.bolletta_gas_commercializzazione_fissa",
+        )
+        self.assertEqual(
+            LEGACY_ENTITY_DEFAULTS["gas"]["network_fixed_fee"],
+            "sensor.bolletta_gas_rete_fissa",
+        )
 
 
 class HistoryViewTests(unittest.TestCase):
