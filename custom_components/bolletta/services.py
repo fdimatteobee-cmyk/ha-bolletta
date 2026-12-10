@@ -12,6 +12,7 @@ from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN
 from .core.storage import SnapshotStore
+from .core.migration import import_legacy_database
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,6 +34,20 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     folder = Path(hass.config.path("bollette"))
     store = SnapshotStore(folder / "history.db")
     hass.data.setdefault(DOMAIN, {})["snapshot_store"] = store
+
+    # Import each legacy database once, only when that supply has no new-format history.
+    legacy_sources = {
+        "electricity": folder / "bollette.db",
+        "gas": folder / "bollette_gas.db",
+    }
+    for supply, legacy_path in legacy_sources.items():
+        existing = await hass.async_add_executor_job(store.list, supply, 1)
+        if not existing and legacy_path.is_file():
+            imported = await hass.async_add_executor_job(
+                import_legacy_database, legacy_path, supply, store
+            )
+            if imported:
+                _LOGGER.info("Imported %s legacy %s snapshots", imported, supply)
 
     async def create_snapshot(call: ServiceCall) -> None:
         payload = dict(call.data["values"])
