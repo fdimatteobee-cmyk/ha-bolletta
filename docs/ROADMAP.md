@@ -28,6 +28,7 @@ Da completare: test su copie reali dei database, test end-to-end con Home Assist
 
 ## Phase 3 — frontend Lovelace
 
+- Compilatore deterministico YAML → modulo JS per la card elettricità; conversione verificata in CI e artefatto generato pubblicato dal workflow.
 - Portare la card elettricità senza modificarne l'output visivo, riusando il renderer `custom:button-card` tramite `loadCardHelpers()`.
 - Generare la configurazione JS dalla sorgente YAML in fase di build; niente parser YAML globale non documentato nel browser.
 - Servire e registrare la risorsa Lovelace in modo idempotente; fornire stati legacy sintetici coerenti con il periodo storico selezionato.
