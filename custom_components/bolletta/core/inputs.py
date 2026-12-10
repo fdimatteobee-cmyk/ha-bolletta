@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Any, Mapping
 
 
@@ -26,7 +27,10 @@ class InputSpec:
             raise ValueError("Entity input requires entity_id")
         if mode == "formula" and not raw.get("formula"):
             raise ValueError("Formula input requires formula")
-        return cls(mode=mode, value=float(value) if value is not None else None,
+        numeric_value = float(value) if value is not None else None
+        if mode == "fixed" and numeric_value is not None and not math.isfinite(numeric_value):
+            raise ValueError("Fixed input must be a finite number")
+        return cls(mode=mode, value=numeric_value,
                    entity_id=raw.get("entity_id"), formula=raw.get("formula"))
 
 
@@ -41,9 +45,12 @@ def resolve_input(spec: InputSpec, entity_states: Mapping[str, Any], variables: 
         if raw is None:
             raise ValueError(f"Entity {spec.entity_id} is missing")
         try:
-            return float(raw)
+            value = float(raw)
         except (TypeError, ValueError) as err:
             raise ValueError(f"Entity {spec.entity_id} is not numeric: {raw!r}") from err
+        if not math.isfinite(value):
+            raise ValueError(f"Entity {spec.entity_id} is not a finite number: {raw!r}")
+        return value
     if spec.mode == "formula":
         from .formula import evaluate_formula
         assert spec.formula
