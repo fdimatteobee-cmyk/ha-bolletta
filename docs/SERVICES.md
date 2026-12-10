@@ -30,7 +30,7 @@ Esempio gas:
         consumption: 19
         bill_total: 58.99
 
-Se `captured_at` non è specificato, viene usata la data/ora locale di Home Assistant. La chiave primaria è fornitura + periodo: un nuovo snapshot dello stesso periodo aggiorna il precedente, coerentemente con il modello storico bimestrale attuale.
+Se `captured_at` non è specificato, viene usata la data/ora del fuso configurato in Home Assistant. Anche il bimestre corrente restituito dal servizio viene calcolato nello stesso fuso. La chiave primaria è fornitura + periodo: un nuovo snapshot dello stesso periodo aggiorna il precedente, coerentemente con il modello storico bimestrale attuale.
 
 ## `bolletta.get_history`
 
