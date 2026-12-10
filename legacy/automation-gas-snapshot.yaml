@@ -1,0 +1,26 @@
+alias: Bolletta Gas - snapshot fine bimestre
+description: >-
+  Salva nel database lo snapshot della bolletta gas stimata l'ultimo giorno del
+  bimestre.
+triggers:
+  - trigger: time
+    at: '23:55:00'
+conditions:
+  - condition: template
+    value_template: >
+      {% set tomorrow_month = ((as_timestamp(now()) + 86400) |
+      timestamp_custom('%m', true) | int) %} {{ now().month in [2, 4, 6, 8, 10,
+      12] and tomorrow_month != now().month }}
+actions:
+  - action: shell_command.bollette_gas_snapshot_corrente
+    data:
+      source: auto
+  - delay:
+      seconds: 2
+  - action: homeassistant.update_entity
+    target:
+      entity_id:
+        - sensor.bollette_gas_db_records
+        - sensor.bollette_gas_ultimo_snapshot
+        - sensor.bollette_gas_grafico_12_mesi
+mode: single
