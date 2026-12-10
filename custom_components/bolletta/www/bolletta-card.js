@@ -315,6 +315,7 @@ class BollettaElectricityCard extends HTMLElement {
 
   _createHassProxy() {
     const host = this._hass;
+    const wrapper = this;
     const synthetic = this._syntheticStates();
     return new Proxy(host, {
       get(target, property) {
@@ -322,13 +323,13 @@ class BollettaElectricityCard extends HTMLElement {
         if (property === "callService") {
           return (domain, service, serviceData, targetSelector, notifyOnError, returnResponse) => {
             if (domain === "input_select" && service === "select_next") {
-              return thisCard._selectRelative(1);
+              return wrapper._selectRelative(1);
             }
             if (domain === "input_select" && service === "select_previous") {
-              return thisCard._selectRelative(-1);
+              return wrapper._selectRelative(-1);
             }
             if (domain === "input_select" && service === "select_option") {
-              return thisCard._selectLabel(serviceData?.option);
+              return wrapper._selectLabel(serviceData?.option);
             }
             return target.callService(
               domain, service, serviceData, targetSelector, notifyOnError, returnResponse
@@ -339,8 +340,6 @@ class BollettaElectricityCard extends HTMLElement {
         return typeof value === "function" ? value.bind(target) : value;
       },
     });
-    // The proxy handler closes over the wrapper instance below.
-    function thisCard() {}
   }
 }
 
