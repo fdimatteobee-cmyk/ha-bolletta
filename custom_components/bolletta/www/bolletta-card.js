@@ -243,6 +243,20 @@ class BollettaElectricityCard extends HTMLElement {
     const data = this._history;
     if (!data) return [];
     const byKey = new Map();
+    const currentOrdinal = periodOrdinal(data.current_period.period_key);
+    const recordOrdinals = data.records
+      .map((item) => periodOrdinal(item.period_key))
+      .filter((ordinal) => ordinal !== null);
+    const earliestOrdinal = recordOrdinals.length
+      ? Math.min(...recordOrdinals, currentOrdinal)
+      : currentOrdinal;
+
+    // Include empty calendar bimesters too: navigation must not skip a period
+    // merely because no snapshot was saved for it.
+    for (let ordinal = earliestOrdinal; ordinal <= currentOrdinal; ordinal += 1) {
+      const period = periodFromOrdinal(ordinal);
+      byKey.set(period.key, { key: period.key, label: period.label });
+    }
     for (const item of data.records) {
       byKey.set(item.period_key, {
         key: item.period_key,
