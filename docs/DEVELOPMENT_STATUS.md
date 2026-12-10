@@ -30,7 +30,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 
 ## Migrazione e sicurezza dei dati
 
-Il nuovo archivio è `/config/bollette/history.db`. I database esistenti `/config/bollette/bollette.db` e `/config/bollette/bollette_gas.db` vengono aperti in sola lettura durante l'importazione. L'importazione dei record avviene in una singola transazione per ciascuna fornitura: un errore non lascia uno storico importato a metà. I database legacy non vengono cancellati né modificati.
+Il nuovo archivio è `/config/bollette/history.db`. I database esistenti `/config/bollette/bollette.db` e `/config/bollette/bollette_gas.db` vengono aperti in sola lettura durante l'importazione. L'importazione dei record avviene in una singola transazione per ciascuna fornitura: un errore non lascia uno storico importato a metà. I database legacy non vengono cancellati né modificati. Se un database legacy è corrotto o contiene metadati incompatibili, l'importazione viene interrotta atomicamente e l'integrazione continua ad avviarsi: il file originale resta intatto e l'errore viene registrato nel log.
 
 ## Stato release
 
