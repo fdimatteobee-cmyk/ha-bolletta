@@ -3,35 +3,35 @@
 Home Assistant integration + Lovelace cards for electricity and gas bill estimates.
 
 > **Development status: backend prototype in progress. Not ready for live installation or HACS release.**
->
-> The supplied electricity card is preserved byte-for-byte in `legacy/electricity-card-original.yaml`. The original gas card and the four automations are still being recovered from the earlier conversation before porting.
+
+The original electricity card is preserved byte-for-byte in `legacy/electricity-card-original.yaml`. The user also supplied the gas card and four automations in the conversation; these source texts must be archived in the repository before faithful porting.
 
 ## Project goals
 
 - One Home Assistant integration for electricity and gas.
 - Two distinct Lovelace card types, retaining the existing visual design.
 - Visual card editor and YAML configuration support.
-- Every input can be sourced from an HA entity, a fixed value or a validated formula.
-- Bimonthly history and snapshots managed by the integration.
+- Every numeric input can use an HA entity, a fixed value or a validated formula.
+- Bimonthly history, manual and automatic snapshots, and legacy database import.
 
 ## Implemented in the current development branch
 
-- Config flow to create a gas or electricity supply.
+- Config flow to create one electricity supply and one gas supply.
 - Native sensor platform with one sensor per configured metric.
-- Per-metric source modes: entity, fixed value or safe arithmetic formula.
-- Reload when integration options are changed.
-- Core tests for formula evaluation, input resolution, bimonthly periods and SQLite snapshots.
-
-The integration options now use a guided per-input wizard for entity, fixed-value and formula sources. The Lovelace visual card editors are not implemented yet.
+- Guided per-input options wizard for entity, fixed-value and formula sources.
+- Safe arithmetic formula evaluator.
+- Automatic end-of-bimester snapshots.
+- `bolletta.create_snapshot` and `bolletta.get_history` services.
+- Non-destructive, atomic import from the legacy electricity and gas SQLite tables.
+- Core tests and GitHub Actions on Python 3.12 and 3.13.
 
 ## Not implemented yet
 
 - Exact legacy tariff formula catalog: the provided configuration references source sensors but does not include their full calculation definitions.
-- Original gas card port.
-- The four legacy automations and snapshot/import services.
-- Migration of the existing SQLite databases.
-- Lovelace frontend resources and both card types.
-- Clean Home Assistant install/upgrade validation.
+- Lovelace frontend resources, both card types and their visual editors.
+- Faithful port of the gas card and four supplied automations.
+- Validation against copies of the user's real SQLite databases.
+- End-to-end test on a running Home Assistant instance.
 
 Do not install this development branch in a live Home Assistant instance yet.
 
