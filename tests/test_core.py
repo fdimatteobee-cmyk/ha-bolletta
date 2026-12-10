@@ -262,6 +262,8 @@ class HistoryViewTests(unittest.TestCase):
             "values": {
                 "totale_consumi_bimestrale": 6,
                 "quota_vendita_gas": 2.84,
+                "quota_fissa_commercializzazione": 24.00,
+                "quota_fissa_rete_oneri": 12.10,
                 "totale_imposte_e_iva": 4.12,
                 "totale_bolletta_stimata": 48.80,
             },
@@ -269,6 +271,8 @@ class HistoryViewTests(unittest.TestCase):
         normalized = normalize_history_records(records)[0]
         self.assertEqual(normalized["values"]["consumption"], 6)
         self.assertEqual(normalized["values"]["supply_cost"], 2.84)
+        self.assertEqual(normalized["values"]["fixed_fee"], 24.00)
+        self.assertEqual(normalized["values"]["network_fixed_fee"], 12.10)
         self.assertEqual(normalized["values"]["taxes_total"], 4.12)
         self.assertEqual(normalized["values"]["bill_total"], 48.80)
         self.assertEqual(records[0]["values"]["totale_bolletta_stimata"], 48.80)
