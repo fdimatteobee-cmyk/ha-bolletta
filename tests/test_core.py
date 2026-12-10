@@ -124,6 +124,22 @@ class StorageTests(unittest.TestCase):
                            {"bill_total": object()})
             self.assertEqual(store.list("gas"), [])
 
+    def test_rejects_noncanonical_period_metadata_atomically(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = SnapshotStore(Path(tmp) / "history.db")
+            invalid_records = [
+                {"period_key": "2026-02", "period_label": "FEBBRAIO", "captured_at": "2026-02-28",
+                 "values": {"bill_total": 10}},
+                {"period_key": "2026-13", "period_label": "INVALIDO", "captured_at": "2026-12-31",
+                 "values": {"bill_total": 10}},
+                {"period_key": "2026-09", "period_label": " ", "captured_at": "2026-10-31",
+                 "values": {"bill_total": 10}},
+            ]
+            for record in invalid_records:
+                with self.subTest(record=record), self.assertRaises(ValueError):
+                    store.save_many("gas", [record])
+            self.assertEqual(store.list("gas"), [])
+
     def test_rejects_non_finite_json_values_atomically(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = SnapshotStore(Path(tmp) / "history.db")
