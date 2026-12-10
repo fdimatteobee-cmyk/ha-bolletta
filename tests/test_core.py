@@ -4,7 +4,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from custom_components.bolletta.core.history import build_history_view
+from custom_components.bolletta.core.history import build_history_view, normalize_history_records
 from custom_components.bolletta.core.formula import FormulaError, evaluate_formula
 from custom_components.bolletta.core.inputs import InputSpec, resolve_input
 from custom_components.bolletta.core.migration import import_legacy_database
@@ -171,6 +171,24 @@ class HistoryViewTests(unittest.TestCase):
     def test_rejects_non_positive_chart_count(self):
         with self.assertRaises(ValueError):
             build_history_view([], count=0)
+
+    def test_normalizes_legacy_import_fields_for_card_contract(self):
+        records = [{
+            "period_key": "2026-09",
+            "period_label": "SETTEMBRE-OTTOBRE 2026",
+            "values": {
+                "totale_consumi_bimestrale": 6,
+                "quota_vendita_gas": 2.84,
+                "totale_imposte_e_iva": 4.12,
+                "totale_bolletta_stimata": 48.80,
+            },
+        }]
+        normalized = normalize_history_records(records)[0]
+        self.assertEqual(normalized["values"]["consumption"], 6)
+        self.assertEqual(normalized["values"]["supply_cost"], 2.84)
+        self.assertEqual(normalized["values"]["taxes_total"], 4.12)
+        self.assertEqual(normalized["values"]["bill_total"], 48.80)
+        self.assertEqual(records[0]["values"]["totale_bolletta_stimata"], 48.80)
 
 
 if __name__ == "__main__":
