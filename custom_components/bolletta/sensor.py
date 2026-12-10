@@ -25,7 +25,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     )
 
 async def _async_read_values(hass, entry, metric_defs):
-    configured = entry.options.get("inputs", {})
+    configured = {**entry.data.get("inputs", {}), **entry.options.get("inputs", {})}
     entity_ids = {
         spec.get("entity_id") for spec in configured.values()
         if isinstance(spec, dict) and spec.get("mode", "entity") == "entity" and spec.get("entity_id")
