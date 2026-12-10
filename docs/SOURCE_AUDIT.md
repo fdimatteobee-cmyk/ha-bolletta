@@ -5,7 +5,7 @@
 1. `legacy/configuration-original.yaml` — configurazione Home Assistant di 68,288 byte.
 2. `legacy/electricity-card-original.yaml` — card elettricità di 36,364 byte (615 righe).
 3. `legacy/gas-card-original.yaml` — card gas completa, ricevuta direttamente in chat e archiviata nel repository.
-4. `legacy/automations-original.yaml` — le quattro automazioni originali (due gas e due elettricità), ricevute direttamente in chat e archiviate nel repository.
+4. `legacy/automation-gas-snapshot.yaml`, `legacy/automation-gas-refresh-selected.yaml`, `legacy/automation-electricity-snapshot.yaml` e `legacy/automation-electricity-refresh-selected.yaml` — le quattro automazioni originali, archiviate singolarmente per conservarne i sorgenti completi. `legacy/automations-original.yaml` contiene anche una copia raccolta per consultazione.
 
 La card elettricità è stata copiata senza trasformazioni. La card gas è conservata come sorgente di riferimento; durante il porting ogni differenza tecnica sarà limitata ai binding delle entità e verificata con diff. Le quattro automazioni sono conservate come riferimento e non vengono installate automaticamente.
 
