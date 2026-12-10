@@ -8,9 +8,11 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
 from .const import PLATFORMS
+from .services import async_setup_services
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    await async_setup_services(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
