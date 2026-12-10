@@ -57,20 +57,18 @@ def import_legacy_database(database_path: str | Path, supply: str,
     finally:
         source.close()
 
-    imported = 0
+    records: list[dict[str, Any]] = []
     for row in rows:
         record: dict[str, Any] = dict(row)
         values = {key: record[key] for key in selected if record.get(key) is not None}
         for metadata_key in ("period_start", "period_end", "period_order", "note"):
             if record.get(metadata_key) is not None:
                 values[metadata_key] = record[metadata_key]
-        store.save(
-            supply=supply,
-            period_key=str(record["period_key"]),
-            period_label=str(record["period_label"]),
-            captured_at=str(record.get("captured_at") or record["period_label"]),
-            payload=values,
-            source=str(record.get("source") or "legacy_import"),
-        )
-        imported += 1
-    return imported
+        records.append({
+            "period_key": str(record["period_key"]),
+            "period_label": str(record["period_label"]),
+            "captured_at": str(record.get("captured_at") or record["period_label"]),
+            "source": str(record.get("source") or "legacy_import"),
+            "values": values,
+        })
+    return store.save_many(supply, records)
