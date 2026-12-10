@@ -103,6 +103,31 @@ class StorageTests(unittest.TestCase):
             with __import__("sqlite3").connect(legacy) as conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM bollette_storico").fetchone()[0], 1)
 
+    def test_imports_legacy_gas_database(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            legacy = root / "bollette_gas.db"
+            with __import__("sqlite3").connect(legacy) as conn:
+                conn.execute("""
+                    CREATE TABLE bollette_gas_storico (
+                        period_key TEXT PRIMARY KEY, period_label TEXT,
+                        period_order INTEGER, captured_at TEXT, source TEXT,
+                        totale_consumi_bimestrale REAL, quota_vendita_gas REAL,
+                        totale_bolletta_stimata REAL, note TEXT
+                    )
+                """)
+                conn.execute("""
+                    INSERT INTO bollette_gas_storico VALUES
+                    ('2026-09', 'SETTEMBRE-OTTOBRE 2026', 202609,
+                     '2026-10-31T23:55:00', 'import', 6, 2.84, 48.80, 'Import reale')
+                """)
+            store = SnapshotStore(root / "history.db")
+            imported = import_legacy_database(legacy, "gas", store)
+            self.assertEqual(imported, 1)
+            record = store.get("gas", "2026-09")
+            self.assertEqual(record["values"]["quota_vendita_gas"], 2.84)
+            self.assertEqual(record["values"]["note"], "Import reale")
+
 
 if __name__ == "__main__":
     unittest.main()
