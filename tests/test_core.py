@@ -3,6 +3,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
+from custom_components.bolletta.core.history import build_history_view
 from custom_components.bolletta.core.formula import FormulaError, evaluate_formula
 from custom_components.bolletta.core.inputs import InputSpec, resolve_input
 from custom_components.bolletta.core.migration import import_legacy_database
@@ -132,6 +133,43 @@ class StorageTests(unittest.TestCase):
             record = store.get("gas", "2026-09")
             self.assertEqual(record["values"]["quota_vendita_gas"], 2.84)
             self.assertEqual(record["values"]["note"], "Import reale")
+
+
+class HistoryViewTests(unittest.TestCase):
+    def _record(self, key, total):
+        return {
+            "period_key": key,
+            "period_label": f"Periodo {key}",
+            "captured_at": f"{key}-28T23:59:00",
+            "source": "automatic",
+            "values": {"bill_total": total, "consumption": 10},
+        }
+
+    def test_builds_chronological_chart_from_newest_first_records(self):
+        records = [self._record("2026-05", 30), self._record("2026-03", 20),
+                   self._record("2026-01", 10)]
+        view = build_history_view(records, count=2)
+        self.assertEqual([item["period_key"] for item in view["chart"]],
+                         ["2026-03", "2026-05"])
+        self.assertEqual(view["selected"]["period_key"], "2026-05")
+        self.assertEqual([item["total"] for item in view["chart"]], [20.0, 30.0])
+
+    def test_selects_exact_period_without_fallback(self):
+        records = [self._record("2026-01", 10), self._record("2026-03", 20)]
+        view = build_history_view(records, "2026-01")
+        self.assertEqual(view["selected"]["period_key"], "2026-01")
+        missing = build_history_view(records, "2025-11")
+        self.assertIsNone(missing["selected"])
+
+    def test_invalid_totals_are_null_in_chart(self):
+        records = [self._record("2026-01", float("nan")),
+                   self._record("2026-03", "not-a-number")]
+        view = build_history_view(records)
+        self.assertEqual([item["total"] for item in view["chart"]], [None, None])
+
+    def test_rejects_non_positive_chart_count(self):
+        with self.assertRaises(ValueError):
+            build_history_view([], count=0)
 
 
 if __name__ == "__main__":
