@@ -6,6 +6,9 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 from typing import Any, Mapping
+import math
+
+from .inputs import MAX_ABS_INPUT
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -19,6 +22,27 @@ CREATE TABLE IF NOT EXISTS snapshots (
 );
 CREATE INDEX IF NOT EXISTS idx_snapshots_captured ON snapshots(supply, captured_at);
 """
+
+def _validate_snapshot_value(value: Any, path: str = "values") -> None:
+    """Reject non-JSON values and unsafe numeric magnitudes before persistence."""
+    if value is None or isinstance(value, (str, bool)):
+        return
+    if isinstance(value, (int, float)):
+        if not math.isfinite(value) or abs(value) > MAX_ABS_INPUT:
+            raise ValueError(f"{path} contains a number outside the supported range")
+        return
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            _validate_snapshot_value(item, f"{path}[{index}]")
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ValueError(f"{path} contains a non-string key")
+            _validate_snapshot_value(item, f"{path}.{key}")
+        return
+    raise ValueError(f"{path} contains an unsupported value type: {type(value).__name__}")
+
 
 _UPSERT_SQL = """INSERT INTO snapshots VALUES (?, ?, ?, ?, ?, ?)
 ON CONFLICT(supply, period_key) DO UPDATE SET
@@ -54,13 +78,15 @@ class SnapshotStore:
             raise ValueError("supply must be electricity or gas")
         prepared = []
         for record in records:
+            values = dict(record["values"])
+            _validate_snapshot_value(values)
             prepared.append((
                 supply,
                 str(record["period_key"]),
                 str(record["period_label"]),
                 str(record["captured_at"]),
                 str(record.get("source", "automatic")),
-                json.dumps(dict(record["values"]), ensure_ascii=False, allow_nan=False),
+                json.dumps(values, ensure_ascii=False, allow_nan=False),
             ))
         if not prepared:
             return 0
