@@ -1,19 +1,21 @@
 # Configurazione degli input
 
-Il backend espone sensori nativi per le voci di luce e gas. Ogni voce può essere configurata come:
+Il backend espone sensori nativi per le voci di luce e gas. Da **Impostazioni → Dispositivi e servizi → HA Bolletta → Configura** si apre una procedura guidata che configura una voce alla volta.
 
-- **entity**: legge lo stato numerico di un'entità Home Assistant (campo entity_id);
-- **fixed**: usa un valore costante (campo value);
-- **formula**: valuta un'espressione aritmetica sicura (campo formula) usando i valori già risolti, identificati con il nome della chiave.
+Per ogni input numerico si sceglie una delle tre modalità:
 
-Esempio per una fornitura elettrica:
+- **Entità Home Assistant**: legge lo stato numerico di un'entità (`entity_id`);
+- **Valore fisso**: usa un valore costante (`value`);
+- **Formula**: valuta un'espressione aritmetica sicura (`formula`) usando le chiavi dei valori già risolti come variabili.
 
-    {
-      "consumption": {"mode": "entity", "entity_id": "sensor.totale_consumi_bimestrale"},
-      "bill_total": {"mode": "fixed", "value": 95.50},
-      "taxable_amount": {"mode": "formula", "formula": "consumption_cost + fixed_costs"}
-    }
+Esempio di formula: `consumption_cost + fixed_costs`.
 
-La configurazione si modifica da Impostazioni → Dispositivi e servizi → HA Bolletta → Configura. Le chiavi ammesse sono elencate in custom_components/bolletta/const.py e docs/ENTITY_CONTRACT.md.
+Sono supportati numeri, parentesi, operatori `+`, `-`, `*`, `/`, `//`, `%`, `**` e funzioni `abs()`, `min()`, `max()`, `round()`. Non sono ammessi accesso ad attributi, indici, import o esecuzione di codice Python.
 
-**Limite di questa fase:** le formule tariffarie originali non sono ancora incluse. Non vengono precompilate né dedotte da esempi. Un input non configurato resta unknown; un input configurato ma non risolvibile espone l'errore negli attributi del sensore. Il configuratore JSON è provvisorio: l'editor visuale Lovelace e l'editor guidato per ogni singolo input restano da realizzare.
+Le sorgenti predefinite puntano ai sensori di calcolo correnti della configurazione esistente, non ai sensori "Vista" usati per mostrare periodi storici. Questo evita di acquisire accidentalmente un periodo storico durante lo snapshot automatico.
+
+Il periodo corrente viene letto separatamente dal sensore calendario e non è un input tariffario numerico.
+
+## Formule tariffarie
+
+Le formule originali dei sensori che calcolano i costi non sono definite nel configuration.yaml recuperato: il file richiama sensori come `sensor.quota_vendita_energia`, `sensor.imponibile_iva_bolletta` e `sensor.gas_previsione_bolletta_bimestrale`, ma non contiene le relative definizioni di calcolo. Non vengono quindi dedotte dai valori storici o inventate. L'utente può comunque sostituire ogni input con un valore fisso o una formula esplicita.
