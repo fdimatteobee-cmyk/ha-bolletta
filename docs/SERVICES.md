@@ -48,7 +48,12 @@ La risposta contiene:
 - `supply` e `records`: gli snapshot richiesti, dal più recente al meno recente;
 - `selected`: lo snapshot del `period_key` richiesto; se `period_key` è omesso, viene selezionato il più recente. Se la chiave richiesta non esiste, il valore è `null` (nessun fallback silenzioso);
 - `chart`: fino agli ultimi sei periodi in ordine cronologico, con `period_key`, `period_label` e `total` numerico (o `null` se non disponibile);
-- `available_periods`: elenco cronologico delle chiavi e delle etichette disponibili tra i record restituiti.
+- `available_periods`: elenco cronologico delle chiavi e delle etichette disponibili tra i record restituiti;
+- `current_period`: chiave ed etichetta del bimestre di calendario in corso;
+- `current_values`: valori live dei sensori configurati per la fornitura, oppure `null` se la relativa entry non è caricata;
+- `current_errors`: errori di risoluzione degli input live, oppure `null` se la entry non è caricata.
+
+`current_values` non è uno snapshot e non viene inserito nello storico. Il frontend può usarlo per il periodo corrente solo quando la chiave selezionata coincide con `current_period.period_key`; per tutti gli altri periodi deve usare esclusivamente `selected.values`. Così la card può mostrare la stima live anche prima del primo salvataggio automatico di fine bimestre, senza confondere dati correnti e storici.
 
 Il servizio usa un unico record selezionato per i dettagli e una serie ordinata per il grafico, evitando di mescolare i valori di periodi diversi. Il limite accetta da 1 a 120; il default è 12.
 
