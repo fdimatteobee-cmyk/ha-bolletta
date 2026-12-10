@@ -35,6 +35,10 @@ The original electricity card is preserved byte-for-byte in `legacy/electricity-
 
 Do not install this development branch in a live Home Assistant instance yet.
 
+## Frontend porting audit
+
+The exact legacy electricity card dependencies and the requirements for preserving its period navigation and annual chart are documented in [`docs/FRONTEND_PORTING.md`](docs/FRONTEND_PORTING.md). The audit identifies the historical data contract that must be completed before the visual wrapper can be implemented safely.
+
 ## Development
 
 Run the core tests from the repository root:
