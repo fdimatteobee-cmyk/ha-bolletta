@@ -62,8 +62,6 @@ LEGACY_ENTITY_DEFAULTS = {
         "supply_cost": "sensor.bolletta_gas_vista_vendita",
         "network_cost": "sensor.bolletta_gas_vista_rete_oneri",
         "fixed_costs": "sensor.bolletta_gas_vista_costi_fissi",
-        "fixed_fee_commercialization": "sensor.bolletta_gas_vista_quota_fissa_commercializzazione",
-        "fixed_fee_network": "sensor.bolletta_gas_vista_quota_fissa_rete_oneri",
         "taxable_amount": "sensor.bolletta_gas_vista_imponibile",
         "taxes_total": "sensor.bolletta_gas_vista_imposte_iva",
         "vat": "sensor.bolletta_gas_vista_iva",
