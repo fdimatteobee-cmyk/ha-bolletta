@@ -66,10 +66,12 @@ La card gas originale usa inoltre i sensori `sensor.bolletta_gas_commercializzaz
 ## Automazioni originali
 
 Le quattro automazioni ricevute:
-- creano lo snapshot gas a fine bimestre e aggiornano i sensori SQL correlati;
+- creano lo snapshot gas alle 23:55 dell'ultimo giorno del bimestre e aggiornano i sensori SQL correlati;
 - aggiornano lo snapshot gas selezionato al cambio del relativo input_select;
 - aggiornano lo snapshot elettricità selezionato al cambio del relativo input_select;
-- creano lo snapshot elettricità a fine bimestre.
+- creano lo snapshot elettricità alle 23:55 dell'ultimo giorno del bimestre.
+
+La schedulazione automatica dell'integrazione è stata allineata alle 23:55.
 
 Nel nuovo progetto snapshot automatici e aggiornamento della vista storico sono gestiti dall'integrazione. Le automazioni legacy sono conservate per confronto, ma non devono essere duplicate o importate automaticamente.
 
