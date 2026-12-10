@@ -171,6 +171,7 @@ class StorageTests(unittest.TestCase):
                     CREATE TABLE bollette_gas_storico (
                         period_key TEXT PRIMARY KEY, period_label TEXT,
                         period_order INTEGER, captured_at TEXT, source TEXT,
+                        period_start TEXT, period_end TEXT,
                         totale_consumi_bimestrale REAL, quota_vendita_gas REAL,
                         totale_bolletta_stimata REAL, note TEXT
                     )
@@ -178,7 +179,7 @@ class StorageTests(unittest.TestCase):
                 conn.execute("""
                     INSERT INTO bollette_gas_storico VALUES
                     ('2026-09', 'SETTEMBRE-OTTOBRE 2026', 202609,
-                     '2026-10-31T23:55:00', 'import', 6, 2.84, 48.80, 'Import reale')
+                     '2026-10-31T23:55:00', 'import', '2026-09-01', '2026-10-31', 6, 2.84, 48.80, 'Import reale')
                 """)
             store = SnapshotStore(root / "history.db")
             imported = import_legacy_database(legacy, "gas", store)
@@ -186,6 +187,9 @@ class StorageTests(unittest.TestCase):
             record = store.get("gas", "2026-09")
             self.assertEqual(record["values"]["quota_vendita_gas"], 2.84)
             self.assertEqual(record["values"]["note"], "Import reale")
+            self.assertEqual(record["values"]["period_order"], 202609)
+            self.assertEqual(record["values"]["period_start"], "2026-09-01")
+            self.assertEqual(record["values"]["period_end"], "2026-10-31")
 
 
 class HistoryViewTests(unittest.TestCase):
