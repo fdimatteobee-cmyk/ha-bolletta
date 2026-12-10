@@ -34,8 +34,8 @@ METRICS = {
     },
 }
 
-# Initial bindings to the existing dashboard's "Vista" sensors. Users can replace
-# any binding with a fixed value or formula in the integration options.
+# Initial bindings to the live calculation sensors from the existing HA configuration.
+# Users can replace any numeric binding with an entity, fixed value or formula.
 LEGACY_ENTITY_DEFAULTS = {
     "electricity": {
         "period_label": "sensor.periodo_bolletta_corrente",
