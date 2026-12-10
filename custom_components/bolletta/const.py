@@ -31,3 +31,35 @@ METRICS = {
         "bill_total": ("Totale bolletta", "€"),
     },
 }
+
+# Initial bindings to the existing dashboard's "Vista" sensors. Users can replace
+# any binding with a fixed value or formula in the integration options.
+LEGACY_ENTITY_DEFAULTS = {
+    "electricity": {
+        "consumption": "sensor.bolletta_vista_totale_consumi_bimestre",
+        "consumption_cost": "sensor.bolletta_vista_subtotale_quota_consumi",
+        "supply_cost": "sensor.bolletta_vista_quota_vendita_energia",
+        "network_cost": "sensor.bolletta_vista_quota_spesa_rete_e_oneri",
+        "fixed_costs": "sensor.bolletta_vista_totale_costi_fissi",
+        "fixed_fee": "sensor.bolletta_vista_quota_fissa_bimestrale",
+        "power_fee": "sensor.bolletta_vista_quota_potenza_6kw_bimestrale",
+        "taxable_amount": "sensor.bolletta_vista_imponibile_iva",
+        "taxes_total": "sensor.bolletta_vista_totale_imposte_e_accise",
+        "vat": "sensor.bolletta_vista_iva",
+        "excise": "sensor.bolletta_vista_accise",
+        "rai_fee": "sensor.bolletta_vista_canone_rai",
+        "bill_total": "sensor.bolletta_vista_totale_bolletta",
+    },
+    "gas": {
+        "consumption": "sensor.bolletta_gas_vista_consumi",
+        "consumption_cost": "sensor.bolletta_gas_vista_subtotale_consumi",
+        "supply_cost": "sensor.bolletta_gas_vista_vendita",
+        "network_cost": "sensor.bolletta_gas_vista_rete_oneri",
+        "fixed_costs": "sensor.bolletta_gas_vista_costi_fissi",
+        "taxable_amount": "sensor.bolletta_gas_vista_imponibile",
+        "taxes_total": "sensor.bolletta_gas_vista_imposte_iva",
+        "vat": "sensor.bolletta_gas_vista_iva",
+        "excise": "sensor.bolletta_gas_vista_accise",
+        "bill_total": "sensor.bolletta_gas_vista_totale",
+    },
+}
