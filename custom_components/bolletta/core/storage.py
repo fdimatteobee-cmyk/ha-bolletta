@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS snapshots (
 CREATE INDEX IF NOT EXISTS idx_snapshots_captured ON snapshots(supply, captured_at);
 """
 
-_PERIOD_KEY = re.compile(r"^(\\d{4})-(01|03|05|07|09|11)$")
+_PERIOD_KEY = re.compile(r"^(\d{4})-(01|03|05|07|09|11)$")
 
 
 def _validate_snapshot_metadata(record: Mapping[str, Any]) -> None:
