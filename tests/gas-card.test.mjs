@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import legacyGasCard from "../custom_components/bolletta/www/legacy-gas-config.js";
 
 class ElementStub {
   constructor() { this.shadowRoot = null; }
@@ -97,6 +98,23 @@ await card._createChildCard();
 assert.equal(childCard.config.entity, "sensor.bolletta_gas_vista_totale");
 assert.deepEqual(Object.keys(childCard.config.custom_fields), ["header", "hero", "trend", "breakdown"]);
 assert.equal(childCard.config.styles.card[0].padding, "20px", "the original gas card spacing is retained");
+
+const referencedSensorIds = new Set();
+function collectSensorReferences(value) {
+  if (typeof value === "string") {
+    for (const match of value.matchAll(/\bsensor\.[a-zA-Z0-9_]+\b/g)) {
+      referencedSensorIds.add(match[0]);
+    }
+  } else if (Array.isArray(value)) {
+    value.forEach(collectSensorReferences);
+  } else if (value && typeof value === "object") {
+    Object.values(value).forEach(collectSensorReferences);
+  }
+}
+collectSensorReferences(legacyGasCard);
+for (const entityId of referencedSensorIds) {
+  assert.ok(childCard.hass.states[entityId], `original gas card entity ${entityId} has a synthetic binding`);
+}
 assert.match(childCard.config.styles.card[2].background, /radial-gradient/, "the original gas background is retained");
 assert.equal(card._selectedKey, "2026-11");
 assert.equal(calls[0].serviceData.supply, "gas");
