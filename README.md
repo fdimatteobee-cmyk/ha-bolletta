@@ -2,9 +2,9 @@
 
 Home Assistant integration + Lovelace cards for electricity and gas bill estimates.
 
-> **Development status: backend prototype in progress. Not ready for live installation or HACS release.**
+> **Development status: prototype. Not ready for live installation or HACS release.**
 
-The original electricity card is preserved byte-for-byte in `legacy/electricity-card-original.yaml`. The user also supplied the gas card and four automations in the conversation; these source texts must be archived in the repository before faithful porting.
+The original electricity and gas cards and four original automations are archived in `legacy/`. The cards remain the canonical visual sources.
 
 ## Project goals
 
@@ -23,30 +23,34 @@ The original electricity card is preserved byte-for-byte in `legacy/electricity-
 - Automatic end-of-bimester snapshots.
 - `bolletta.create_snapshot` and `bolletta.get_history` services, including normalized legacy values, a consistent selected-period record, live current-period values and a six-period chronological chart series.
 - Non-destructive, atomic import from the legacy electricity and gas SQLite tables.
-- Initial electricity Lovelace wrapper that reuses the original `custom:button-card` source, with synthetic legacy states, historical navigation and a visual editor for the initial period.
-- Static frontend resource serving and deterministic generated JS module committed by CI.
-- 29 core tests plus Node-based frontend behavior tests; GitHub Actions on Python 3.12 and 3.13 checks Python compilation, both JavaScript modules and card navigation/data selection.
+- Electricity Lovelace wrapper with original `custom:button-card` rendering, synthetic legacy states, historical navigation and initial-period visual editor.
+- Initial gas Lovelace wrapper with the original gas `custom:button-card` rendering, gas-specific synthetic states, historical navigation and initial-period visual editor.
+- Static frontend resource serving and deterministic generated JS modules for both original cards.
+- 29 core tests plus Node-based frontend behavior tests; GitHub Actions on Python 3.12 and 3.13 checks Python compilation, both wrappers, generated card modules and navigation/data selection.
 
-## Not implemented yet
+## Not implemented or not yet verified
 
 - Exact legacy tariff formula catalog: the provided configuration references source sensors but does not include their full calculation definitions.
-- Gas Lovelace card and its visual editor.
-- Screenshot comparison and end-to-end verification of the electricity card in Home Assistant.
-- Faithful port of the gas card and four supplied automations.
+- Screenshot comparison and end-to-end verification of either card in Home Assistant.
 - Validation against copies of the user's real SQLite databases.
 - End-to-end test on a running Home Assistant instance.
 
 Do not install this development branch in a live Home Assistant instance yet.
 
-## Frontend build and electricity card
+## Frontend build and cards
 
-The preserved electricity YAML is the canonical source. Install `requirements-build.txt` and run `python scripts/build_frontend.py` to generate the deterministic JavaScript configuration module. See [`docs/FRONTEND_BUILD.md`](docs/FRONTEND_BUILD.md). CI verifies the conversion, checks the wrapper JavaScript syntax and commits the generated module to the development branch.
+The preserved YAML files in `legacy/` are the canonical sources. Install `requirements-build.txt` and run `python scripts/build_frontend.py` to generate both deterministic JavaScript configuration modules. See [`docs/FRONTEND_BUILD.md`](docs/FRONTEND_BUILD.md).
 
-A first Lovelace wrapper now delegates rendering to the original `custom:button-card` configuration, provides a visual editor for the initial period and adapts historical/live data and navigation. It serves the module at `/bolletta/bolletta-card.js`. See [`docs/FRONTEND_INSTALL.md`](docs/FRONTEND_INSTALL.md) for the manual Lovelace resource registration and card setup. This is an implementation milestone, not yet a claim of pixel-perfect fidelity or production readiness.
+The wrappers reuse the original `custom:button-card` configurations rather than recreating their layouts. They provide visual editors for the initial period and adapt historical/live data and navigation. The resources are served at:
 
-## Frontend porting audit
+- `/bolletta/bolletta-card.js` — electricity.
+- `/bolletta/bolletta-gas-card.js` — gas.
 
-The exact legacy electricity card dependencies and the requirements for preserving its period navigation and annual chart are documented in [`docs/FRONTEND_PORTING.md`](docs/FRONTEND_PORTING.md). The audit identifies the original card's 14 sensor dependencies and the data contract now exposed for selected-period rendering and the annual chart.
+See [`docs/FRONTEND_INSTALL.md`](docs/FRONTEND_INSTALL.md) for resource registration and card setup. This is an implementation milestone, not a claim of pixel-perfect fidelity or production readiness.
+
+## Original automations
+
+The four automations are retained in `legacy/automations-original.yaml` for audit. The integration already handles bimonthly snapshots and selected-history refresh internally. Do not enable the legacy snapshot automations alongside the integration without a controlled migration.
 
 ## Development
 
@@ -54,4 +58,6 @@ Run the core tests from the repository root:
 
 ```bash
 python -m unittest discover -s tests -v
+node tests/frontend-card.test.mjs
+node tests/gas-card.test.mjs
 ```
