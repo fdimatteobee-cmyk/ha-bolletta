@@ -1,29 +1,34 @@
 # Stato dello sviluppo
 
-La repository sta migrando una configurazione Home Assistant esistente verso un'integrazione dedicata.
+La repository migra una configurazione Home Assistant esistente verso un'integrazione dedicata.
 
-## Milestone completate in questo branch
+## Implementato nel branch di sviluppo
 
-- Manifest Home Assistant e metadati HACS.
-- Config flow per creare una fornitura luce o gas.
-- Piattaforma sensori nativi con una voce per ciascun dato previsto.
-- Binding iniziali ai sensori legacy "Vista" già presenti nella configurazione dell'utente.
+- Manifest Home Assistant, metadati HACS e config flow luce/gas.
+- Sensori nativi per le voci di costo e consumo, con binding predefiniti ai sensori legacy "Vista" esistenti.
 - Periodo selezionato esposto come sensore testuale.
-- Override per input numerici: entità, valore fisso o formula aritmetica sicura.
-- Reload dell'integrazione quando cambiano le opzioni.
-- Traduzioni italiane.
-- GitHub Actions: compilazione e test unitari del core superati sul branch.
-- File YAML originali preservati come riferimenti immutabili.
+- Override per input: entità, valore fisso o formula aritmetica sicura.
+- Reload dell'integrazione dopo la modifica delle opzioni.
+- Servizi `bolletta.create_snapshot` e `bolletta.get_history`.
+- Archivio SQLite interno con upsert per fornitura e periodo.
+- Importatore non distruttivo per `bollette.db` e `bollette_gas.db`: legge le tabelle legacy `bollette_storico` e `bollette_gas_storico`, senza scrivere sui database sorgenti. L'importazione iniziale viene tentata solo se il nuovo archivio della relativa fornitura è vuoto.
+- Traduzioni italiane, documentazione dei servizi e GitHub Actions.
+- 11 test unitari per formule, input, periodi, persistenza e importazione SQLite legacy.
+- Card elettricità e sorgenti originali conservati senza redesign.
 
-## Limiti attuali
+## Limiti ancora aperti
 
 - L'editor opzioni JSON è provvisorio; manca il configuratore guidato per ogni input.
-- Non sono ancora implementati snapshot, import storico, migrazione SQLite e servizi.
-- Le formule tariffarie originali non sono definite nel file di configurazione disponibile: non vanno inventate.
-- Mancano le due card Lovelace e i rispettivi editor visuali.
-- La card gas e le quattro automazioni sono state condivise nella conversazione precedente, ma i relativi messaggi originali non sono presenti tra gli allegati/file recuperabili in questa sessione. Vanno recuperati prima del porting, senza ricostruzioni grafiche o funzionali arbitrarie.
-- Non è ancora stato eseguito un test end-to-end su una vera installazione Home Assistant.
+- L'importatore legacy è stato testato con fixture sintetiche, non ancora con una copia reale dei database dell'utente.
+- Le formule tariffarie di calcolo non sono definite nel configuration.yaml disponibile: sono richiamati sensori di calcolo esterni. Non vengono inventate.
+- Le card Lovelace e i relativi editor visuali non sono ancora implementati.
+- Card gas e quattro automazioni precedentemente condivise non risultano presenti tra i file recuperabili della Library; vanno recuperate prima del porting fedele.
+- Mancano test end-to-end con Home Assistant avviato e verifica grafica pixel-level.
+
+## Migrazione e sicurezza dei dati
+
+Il nuovo archivio è `/config/bollette/history.db`. I database esistenti `/config/bollette/bollette.db` e `/config/bollette/bollette_gas.db` vengono aperti in sola lettura durante l'importazione. Non vengono cancellati né modificati. La migrazione va comunque verificata su copie reali prima di una release.
 
 ## Stato release
 
-**Non installare ancora in un'istanza Home Assistant di produzione e non pubblicare una release HACS.** Il branch è una milestone di backend iniziale, non un prodotto completo.
+**Non installare ancora in produzione e non pubblicare una release HACS.** Il branch è un backend in sviluppo, non una release completa.
