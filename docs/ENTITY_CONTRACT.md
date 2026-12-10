@@ -32,6 +32,8 @@ This document records the logical data points found in the supplied legacy card 
 | `network_cost` | `sensor.bolletta_gas_vista_rete_oneri` | € |
 | `consumption_cost` | `sensor.bolletta_gas_vista_subtotale_consumi` | € |
 | `fixed_costs` | `sensor.bolletta_gas_vista_costi_fissi` | € |
+| `fixed_fee` | `sensor.bolletta_gas_commercializzazione_fissa` | Quota fissa commercializzazione, € |
+| `network_fixed_fee` | `sensor.bolletta_gas_rete_fissa` | Quota fissa rete/oneri, € |
 | `taxable_amount` | `sensor.bolletta_gas_vista_imponibile` | € |
 | `excise` | `sensor.bolletta_gas_vista_accise` | € |
 | `vat` | `sensor.bolletta_gas_vista_iva` | € |
