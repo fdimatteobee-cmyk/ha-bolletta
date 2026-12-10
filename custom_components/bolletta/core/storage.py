@@ -23,7 +23,8 @@ CREATE INDEX IF NOT EXISTS idx_snapshots_captured ON snapshots(supply, captured_
 class SnapshotStore:
     def __init__(self, path: str | Path):
         self.path = str(path)
-        with self._connect() as conn:
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        with self._connect() as conn
             conn.executescript(_SCHEMA)
 
     def _connect(self) -> sqlite3.Connection:
