@@ -96,6 +96,7 @@ card.setConfig({ type: "custom:bolletta-gas-card", initial_period: "current" });
 card._hass = hass;
 await card._createChildCard();
 assert.equal(childCard.config.entity, "sensor.bolletta_gas_vista_totale");
+assert.deepEqual(childCard.config, legacyGasCard, "the wrapper passes the original gas card configuration through unchanged");
 assert.deepEqual(Object.keys(childCard.config.custom_fields), ["header", "hero", "trend", "breakdown"]);
 assert.equal(childCard.config.styles.card[0].padding, "20px", "the original gas card spacing is retained");
 
