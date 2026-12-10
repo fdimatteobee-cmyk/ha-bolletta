@@ -1,0 +1,71 @@
+"""Snapshot and history services for HA Bolletta."""
+from __future__ import annotations
+
+from datetime import datetime
+import logging
+from pathlib import Path
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.helpers import config_validation as cv
+
+from .const import DOMAIN
+from .core.storage import SnapshotStore
+
+_LOGGER = logging.getLogger(__name__)
+
+_CREATE_SCHEMA = vol.Schema({
+    vol.Required("supply"): vol.In(["electricity", "gas"]),
+    vol.Required("period_key"): cv.string,
+    vol.Required("period_label"): cv.string,
+    vol.Required("values"): dict,
+    vol.Optional("captured_at"): cv.string,
+    vol.Optional("source", default="manual"): cv.string,
+})
+
+
+async def async_setup_services(hass: HomeAssistant) -> None:
+    """Register persistence services once for the integration domain."""
+    if hass.data.get(DOMAIN, {}).get("services_registered"):
+        return
+
+    folder = Path(hass.config.path("bollette"))
+    store = SnapshotStore(folder / "history.db")
+    hass.data.setdefault(DOMAIN, {})["snapshot_store"] = store
+
+    async def create_snapshot(call: ServiceCall) -> None:
+        payload = dict(call.data["values"])
+        captured_at = call.data.get("captured_at") or datetime.now().astimezone().isoformat()
+        await hass.async_add_executor_job(
+            store.save,
+            call.data["supply"],
+            call.data["period_key"],
+            call.data["period_label"],
+            captured_at,
+            payload,
+            call.data.get("source", "manual"),
+        )
+        _LOGGER.info(
+            "Saved %s snapshot for %s (%s)",
+            call.data["supply"], call.data["period_label"], call.data.get("source", "manual"),
+        )
+
+    async def get_history(call: ServiceCall) -> dict[str, Any]:
+        supply = call.data["supply"]
+        limit = call.data.get("limit", 6)
+        records = await hass.async_add_executor_job(store.list, supply, limit)
+        return {"supply": supply, "records": records}
+
+    hass.services.async_register(
+        DOMAIN, "create_snapshot", create_snapshot, schema=_CREATE_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN, "get_history", get_history,
+        schema=vol.Schema({
+            vol.Required("supply"): vol.In(["electricity", "gas"]),
+            vol.Optional("limit", default=6): vol.All(vol.Coerce(int), vol.Range(min=1, max=120)),
+        }),
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.data[DOMAIN]["services_registered"] = True
