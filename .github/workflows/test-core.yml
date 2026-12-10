@@ -23,33 +23,38 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Build and verify preserved Lovelace card config
+      - name: Build and verify preserved Lovelace card configs
         run: |
           python -m pip install -r requirements-build.txt
           python scripts/build_frontend.py
           python scripts/build_frontend.py --check
-      - name: Validate frontend module syntax
+      - name: Validate frontend module syntax and behavior
         run: |
           node --input-type=module --check < custom_components/bolletta/www/bolletta-card.js
+          node --input-type=module --check < custom_components/bolletta/www/bolletta-gas-card.js
           node --input-type=module --check < custom_components/bolletta/www/legacy-electricity-config.js
+          node --input-type=module --check < custom_components/bolletta/www/legacy-gas-config.js
           node tests/frontend-card.test.mjs
-      - name: Commit generated legacy card module
+          node tests/gas-card.test.mjs
+      - name: Commit generated legacy card modules
         if: github.event_name == 'push' && matrix.python-version == '3.12'
         run: |
-          if [ -n "$(git status --porcelain -- custom_components/bolletta/www/legacy-electricity-config.js)" ]; then
+          if [ -n "$(git status --porcelain -- custom_components/bolletta/www/legacy-electricity-config.js custom_components/bolletta/www/legacy-gas-config.js)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add custom_components/bolletta/www/legacy-electricity-config.js
-            git commit -m "build: regenerate preserved electricity card module"
+            git add custom_components/bolletta/www/legacy-electricity-config.js custom_components/bolletta/www/legacy-gas-config.js
+            git commit -m "build: regenerate preserved Lovelace card modules"
             git push
           fi
-      - name: Upload generated frontend config
+      - name: Upload generated frontend assets
         uses: actions/upload-artifact@v4
         with:
-          name: bolletta-frontend-config
+          name: bolletta-frontend-assets
           path: |
             custom_components/bolletta/www/bolletta-card.js
+            custom_components/bolletta/www/bolletta-gas-card.js
             custom_components/bolletta/www/legacy-electricity-config.js
+            custom_components/bolletta/www/legacy-gas-config.js
           if-no-files-found: error
       - name: Validate integration metadata
         run: |
