@@ -1,13 +1,13 @@
 # Roadmap di implementazione
 
-## Phase 0 — sorgenti e primitive di dominio <badge>completata</badge>
+## Phase 0 — sorgenti e primitive di dominio — completata
 
 - Card elettricità e configurazione originale conservate come riferimenti immutabili.
 - Chiavi dati interne indipendenti dagli entity_id legacy.
 - Valutatore formule sicuro, risoluzione input entity/fixed/formula, periodi bimestrali e archivio snapshot SQLite.
 - Test unitari del core e CI Python 3.12/3.13.
 
-## Phase 1 — backend Home Assistant <badge>prototipo implementato</badge>
+## Phase 1 — backend Home Assistant — prototipo implementato
 
 - Config flow per una fornitura luce e una gas.
 - Options flow guidato per configurare ogni input numerico senza JSON manuale.
