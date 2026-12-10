@@ -7,6 +7,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any, Mapping
 import math
+import re
 
 from .inputs import MAX_ABS_INPUT
 
@@ -22,6 +23,26 @@ CREATE TABLE IF NOT EXISTS snapshots (
 );
 CREATE INDEX IF NOT EXISTS idx_snapshots_captured ON snapshots(supply, captured_at);
 """
+
+_PERIOD_KEY = re.compile(r"^(\\d{4})-(01|03|05|07|09|11)$")
+
+
+def _validate_snapshot_metadata(record: Mapping[str, Any]) -> None:
+    """Keep period identifiers canonical so sorting and calendar navigation agree."""
+    period_key = record.get("period_key")
+    if not isinstance(period_key, str) or not _PERIOD_KEY.fullmatch(period_key):
+        raise ValueError("period_key must use the YYYY-MM format with an odd start month")
+    year = int(period_key[:4])
+    if year < 1:
+        raise ValueError("period_key year must be positive")
+    for field in ("period_label", "captured_at"):
+        value = record.get(field)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{field} must be a non-empty string")
+    source = record.get("source", "automatic")
+    if not isinstance(source, str) or not source.strip():
+        raise ValueError("source must be a non-empty string")
+
 
 def _validate_snapshot_value(value: Any, path: str = "values") -> None:
     """Reject non-JSON values and unsafe numeric magnitudes before persistence."""
@@ -82,6 +103,7 @@ class SnapshotStore:
             raise ValueError("supply must be electricity or gas")
         prepared = []
         for record in records:
+            _validate_snapshot_metadata(record)
             values = dict(record["values"])
             _validate_snapshot_value(values)
             prepared.append((
