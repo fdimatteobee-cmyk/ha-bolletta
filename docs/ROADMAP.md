@@ -28,7 +28,9 @@ Da completare: test su copie reali dei database, test end-to-end con Home Assist
 
 ## Phase 3 — frontend Lovelace
 
-- Portare la card elettricità senza modificarne l'output visivo.
+- Portare la card elettricità senza modificarne l'output visivo, riusando il renderer `custom:button-card` tramite `loadCardHelpers()`.
+- Generare la configurazione JS dalla sorgente YAML in fase di build; niente parser YAML globale non documentato nel browser.
+- Servire e registrare la risorsa Lovelace in modo idempotente; fornire stati legacy sintetici coerenti con il periodo storico selezionato.
 - Portare la card gas dal suo sorgente originale, senza disegnare una sostituta.
 - Due tipi di card distinti, adattatore dati condiviso ed editor visuali.
 - YAML ancora supportato; l'editor visuale deve serializzare lo stesso modello di configurazione.
