@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aggiungi una fornitura",
+        "description": "Crea una fornitura elettrica o gas da configurare.",
+        "data": {
+          "name": "Nome della fornitura",
+          "supply": "Tipo di fornitura"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Questa fornitura è già configurata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configura gli input",
+        "description": "Inserisci la mappa JSON degli input. Per ogni chiave usa mode entity con entity_id, fixed con value oppure formula con formula.",
+        "data": {
+          "inputs_json": "Configurazione JSON degli input"
+        }
+      }
+    },
+    "error": {
+      "invalid_json": "JSON non valido o modalità di input non riconosciuta."
+    }
+  }
+}
