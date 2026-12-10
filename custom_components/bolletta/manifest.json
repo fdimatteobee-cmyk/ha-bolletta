@@ -1,0 +1,10 @@
+{
+  "domain": "bolletta",
+  "name": "HA Bolletta",
+  "version": "0.1.0",
+  "documentation": "https://github.com/fdimatteobee-cmyk/ha-bolletta",
+  "issue_tracker": "https://github.com/fdimatteobee-cmyk/ha-bolletta/issues",
+  "codeowners": ["@fdimatteobee-cmyk"],
+  "config_flow": false,
+  "iot_class": "local_polling"
+}
