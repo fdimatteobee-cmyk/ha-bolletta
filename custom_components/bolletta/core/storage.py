@@ -27,7 +27,11 @@ def _validate_snapshot_value(value: Any, path: str = "values") -> None:
     """Reject non-JSON values and unsafe numeric magnitudes before persistence."""
     if value is None or isinstance(value, (str, bool)):
         return
-    if isinstance(value, (int, float)):
+    if isinstance(value, int):
+        if abs(value) > MAX_ABS_INPUT:
+            raise ValueError(f"{path} contains a number outside the supported range")
+        return
+    if isinstance(value, float):
         if not math.isfinite(value) or abs(value) > MAX_ABS_INPUT:
             raise ValueError(f"{path} contains a number outside the supported range")
         return
