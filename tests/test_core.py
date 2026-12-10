@@ -55,6 +55,13 @@ class InputTests(unittest.TestCase):
         spec = InputSpec.from_mapping({"mode": "formula", "formula": "units * unit_price"})
         self.assertEqual(resolve_input(spec, {}, {"units": 10, "unit_price": .2}), 2)
 
+    def test_rejects_out_of_range_fixed_and_entity_values(self):
+        with self.assertRaises(ValueError):
+            InputSpec.from_mapping({"mode": "fixed", "value": 1e16})
+        spec = InputSpec(mode="entity", entity_id="sensor.kwh")
+        with self.assertRaises(ValueError):
+            resolve_input(spec, {"sensor.kwh": "1e16"})
+
     def test_rejects_non_finite_fixed_and_entity_values(self):
         with self.assertRaises(ValueError):
             InputSpec.from_mapping({"mode": "fixed", "value": float("inf")})
