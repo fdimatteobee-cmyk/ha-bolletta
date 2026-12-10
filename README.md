@@ -21,14 +21,17 @@ The original electricity card is preserved byte-for-byte in `legacy/electricity-
 - Guided per-input options wizard for entity, fixed-value and formula sources.
 - Safe arithmetic formula evaluator.
 - Automatic end-of-bimester snapshots.
-- `bolletta.create_snapshot` and `bolletta.get_history` services, including a consistent selected-period record and six-period chronological chart series.
+- `bolletta.create_snapshot` and `bolletta.get_history` services, including normalized legacy values, a consistent selected-period record, live current-period values and a six-period chronological chart series.
 - Non-destructive, atomic import from the legacy electricity and gas SQLite tables.
-- 17 core tests and GitHub Actions on Python 3.12 and 3.13.
+- Initial electricity Lovelace wrapper that reuses the original `custom:button-card` source, with synthetic legacy states, historical navigation and a visual editor for the initial period.
+- Static frontend resource serving and deterministic generated JS module committed by CI.
+- 18 core tests and GitHub Actions on Python 3.12 and 3.13, including JavaScript syntax checks.
 
 ## Not implemented yet
 
 - Exact legacy tariff formula catalog: the provided configuration references source sensors but does not include their full calculation definitions.
-- Lovelace frontend resources, both card types and their visual editors.
+- Gas Lovelace card and its visual editor.
+- Screenshot comparison and end-to-end verification of the electricity card in Home Assistant.
 - Faithful port of the gas card and four supplied automations.
 - Validation against copies of the user's real SQLite databases.
 - End-to-end test on a running Home Assistant instance.
