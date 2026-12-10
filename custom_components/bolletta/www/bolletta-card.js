@@ -214,11 +214,16 @@ class BollettaElectricityCard extends HTMLElement {
         const values = isCurrent ? data.current_values : record?.values;
         const total = finiteNumber(values?.bill_total);
         if (!values || total === null) {
-          this._showStatus(
-            isCurrent
-              ? "La stima corrente non è ancora disponibile. Controlla la configurazione degli input della fornitura elettrica."
-              : "Non esiste uno snapshot per il bimestre selezionato."
-          );
+          const message = isCurrent
+            ? "La stima corrente non è ancora disponibile. Controlla la configurazione degli input della fornitura elettrica."
+            : "Non esiste uno snapshot per il bimestre selezionato.";
+          if (!isCurrent && this._card) {
+            // Keep the original card visible so its previous/next controls remain usable.
+            this._card.hass = this._createHassProxy();
+            this._showStatus(message, true);
+          } else {
+            this._showStatus(message);
+          }
           return;
         }
         this._status.hidden = true;
@@ -233,8 +238,8 @@ class BollettaElectricityCard extends HTMLElement {
     return this._refreshPromise;
   }
 
-  _showStatus(message) {
-    this._mount.hidden = true;
+  _showStatus(message, keepCard = false) {
+    this._mount.hidden = !keepCard;
     this._status.hidden = false;
     this._status.textContent = message;
   }
