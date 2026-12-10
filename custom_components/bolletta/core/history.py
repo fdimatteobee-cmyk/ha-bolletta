@@ -64,6 +64,7 @@ _LEGACY_VALUE_ALIASES = {
     "network_cost": ("quota_spesa_rete_e_oneri",),
     "fixed_costs": ("totale_costi_fissi_bolletta",),
     "fixed_fee": ("quota_fissa_bimestrale", "quota_fissa_commercializzazione"),
+    "network_fixed_fee": ("quota_fissa_rete_oneri",),
     "power_fee": ("quota_potenza_6kw_bimestrale",),
     "taxable_amount": ("imponibile_iva_bolletta",),
     "taxes_total": ("totale_imposte_e_accise", "totale_imposte_e_iva"),
