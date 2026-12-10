@@ -36,8 +36,10 @@ class FormulaTests(unittest.TestCase):
                     evaluate_formula(expression, variables)
 
     def test_rejects_overflowing_formula_results(self):
-        with self.assertRaises(FormulaError):
-            evaluate_formula("10 ** 12 * 10 ** 12", {})
+        for expression in ("10 ** 12 * 10 ** 12", "1e100", "abs(1e100)"):
+            with self.subTest(expression=expression):
+                with self.assertRaises(FormulaError):
+                    evaluate_formula(expression, {})
 
 
 class InputTests(unittest.TestCase):
