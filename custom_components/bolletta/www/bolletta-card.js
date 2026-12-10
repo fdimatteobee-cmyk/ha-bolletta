@@ -99,6 +99,8 @@ class BollettaElectricityCard extends HTMLElement {
     this._history = null;
     this._loading = false;
     this._refreshPromise = null;
+    this._creating = false;
+    this._lastRefreshAt = 0;
     this._renderShell();
   }
 
@@ -124,9 +126,9 @@ class BollettaElectricityCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
-    if (this._hass && !this._card) {
+    if (this._hass && !this._card && !this._creating) {
       void this._createChildCard();
-    } else if (this._hass && this._card) {
+    } else if (this._hass && this._card && Date.now() - this._lastRefreshAt >= 30000) {
       void this._refresh();
     }
   }
@@ -163,6 +165,8 @@ class BollettaElectricityCard extends HTMLElement {
   }
 
   async _createChildCard() {
+    if (this._creating) return;
+    this._creating = true;
     try {
       if (typeof window.loadCardHelpers !== "function") {
         throw new Error("Home Assistant non espone loadCardHelpers().");
@@ -173,6 +177,8 @@ class BollettaElectricityCard extends HTMLElement {
       await this._refresh();
     } catch (error) {
       this._showStatus(error?.message || String(error));
+    } finally {
+      this._creating = false;
     }
   }
 
@@ -195,6 +201,7 @@ class BollettaElectricityCard extends HTMLElement {
     this._refreshPromise = (async () => {
       try {
         const data = await this._callHistory(this._selectedKey);
+        this._lastRefreshAt = Date.now();
         const currentKey = data.current_period.period_key;
         if (!this._selectedKey) {
           this._selectedKey = this._config.initial_period === "latest"
