@@ -35,9 +35,11 @@ The original electricity card is preserved byte-for-byte in `legacy/electricity-
 
 Do not install this development branch in a live Home Assistant instance yet.
 
-## Frontend build
+## Frontend build and electricity card
 
-The preserved electricity YAML is the canonical source. Install `requirements-build.txt` and run `python scripts/build_frontend.py` to generate the deterministic JavaScript configuration module. See [`docs/FRONTEND_BUILD.md`](docs/FRONTEND_BUILD.md). CI verifies that this conversion succeeds and is reproducible. The generated module is a build artifact and must be included in the distributable package before release.
+The preserved electricity YAML is the canonical source. Install `requirements-build.txt` and run `python scripts/build_frontend.py` to generate the deterministic JavaScript configuration module. See [`docs/FRONTEND_BUILD.md`](docs/FRONTEND_BUILD.md). CI verifies the conversion, checks the wrapper JavaScript syntax and commits the generated module to the development branch.
+
+A first Lovelace wrapper now delegates rendering to the original `custom:button-card` configuration, provides a visual editor for the initial period and adapts historical/live data and navigation. It serves the module at `/bolletta/bolletta-card.js`. See [`docs/FRONTEND_INSTALL.md`](docs/FRONTEND_INSTALL.md) for the manual Lovelace resource registration and card setup. This is an implementation milestone, not yet a claim of pixel-perfect fidelity or production readiness.
 
 ## Frontend porting audit
 
