@@ -29,7 +29,9 @@ jobs:
           python scripts/build_frontend.py
           python scripts/build_frontend.py --check
       - name: Validate frontend module syntax
-        run: node --input-type=module --check < custom_components/bolletta/www/bolletta-card.js
+        run: |
+          node --input-type=module --check < custom_components/bolletta/www/bolletta-card.js
+          node --input-type=module --check < custom_components/bolletta/www/legacy-electricity-config.js
       - name: Commit generated legacy card module
         if: github.event_name == 'push' && matrix.python-version == '3.12'
         run: |
@@ -44,7 +46,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bolletta-frontend-config
-          path: custom_components/bolletta/www/legacy-electricity-config.js
+          path: |
+            custom_components/bolletta/www/bolletta-card.js
+            custom_components/bolletta/www/legacy-electricity-config.js
           if-no-files-found: error
       - name: Compile Python sources
         run: python -m compileall -q custom_components tests
