@@ -5,6 +5,7 @@ from pathlib import Path
 
 from custom_components.bolletta.core.formula import FormulaError, evaluate_formula
 from custom_components.bolletta.core.inputs import InputSpec, resolve_input
+from custom_components.bolletta.core.migration import import_legacy_database
 from custom_components.bolletta.core.periods import BillingPeriod, recent_periods
 from custom_components.bolletta.core.storage import SnapshotStore
 
@@ -75,6 +76,32 @@ class StorageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 store.save("gas", "2026-11", "NOV-DIC 2026", "2026-12-01",
                            {"bill_total": float("nan")})
+
+    def test_imports_legacy_database_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            legacy = root / "bollette.db"
+            with __import__("sqlite3").connect(legacy) as conn:
+                conn.execute("""
+                    CREATE TABLE bollette_storico (
+                        period_key TEXT PRIMARY KEY, period_label TEXT,
+                        period_order INTEGER, captured_at TEXT, source TEXT,
+                        totale_consumi_bimestrale REAL, totale_bolletta_stimata REAL
+                    )
+                """)
+                conn.execute("""
+                    INSERT INTO bollette_storico VALUES
+                    ('2026-01', 'GENNAIO-FEBBRAIO 2026', 202601,
+                     '2026-02-28T23:55:00', 'import', 409.6, 169.14)
+                """)
+            store = SnapshotStore(root / "new" / "history.db")
+            imported = import_legacy_database(legacy, "electricity", store)
+            self.assertEqual(imported, 1)
+            record = store.get("electricity", "2026-01")
+            self.assertEqual(record["values"]["totale_bolletta_stimata"], 169.14)
+            self.assertEqual(record["source"], "import")
+            with __import__("sqlite3").connect(legacy) as conn:
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM bollette_storico").fetchone()[0], 1)
 
 
 if __name__ == "__main__":
