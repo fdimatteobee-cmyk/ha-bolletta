@@ -25,6 +25,20 @@ class FormulaTests(unittest.TestCase):
         with self.assertRaises(FormulaError):
             evaluate_formula("consumption * price", {"consumption": 2})
 
+    def test_rejects_non_finite_literals_and_variables(self):
+        for expression, variables in [
+            ("1e309", {}),
+            ("amount", {"amount": float("inf")}),
+            ("amount", {"amount": float("nan")}),
+        ]:
+            with self.subTest(expression=expression, variables=variables):
+                with self.assertRaises(FormulaError):
+                    evaluate_formula(expression, variables)
+
+    def test_rejects_overflowing_formula_results(self):
+        with self.assertRaises(FormulaError):
+            evaluate_formula("10 ** 12 * 10 ** 12", {})
+
 
 class InputTests(unittest.TestCase):
     def test_fixed_override(self):
@@ -38,6 +52,15 @@ class InputTests(unittest.TestCase):
     def test_formula_input(self):
         spec = InputSpec.from_mapping({"mode": "formula", "formula": "units * unit_price"})
         self.assertEqual(resolve_input(spec, {}, {"units": 10, "unit_price": .2}), 2)
+
+    def test_rejects_non_finite_fixed_and_entity_values(self):
+        with self.assertRaises(ValueError):
+            InputSpec.from_mapping({"mode": "fixed", "value": float("inf")})
+        spec = InputSpec.from_mapping({"mode": "entity", "entity_id": "sensor.kwh"})
+        for value in ("nan", "inf", "-inf"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    resolve_input(spec, {"sensor.kwh": value})
 
 
 class PeriodTests(unittest.TestCase):
