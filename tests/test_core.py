@@ -162,6 +162,17 @@ class StorageTests(unittest.TestCase):
             with closing(__import__("sqlite3").connect(legacy)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM bollette_storico").fetchone()[0], 1)
 
+    def test_legacy_import_ignores_incomplete_schema(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            legacy = root / "legacy database.sqlite"
+            with closing(__import__("sqlite3").connect(legacy)) as conn, conn:
+                conn.execute("CREATE TABLE bollette_gas_storico (period_key TEXT, total REAL)")
+                conn.execute("INSERT INTO bollette_gas_storico VALUES ('2026-09', 10)")
+            store = SnapshotStore(root / "history.db")
+            self.assertEqual(import_legacy_database(legacy, "gas", store), 0)
+            self.assertEqual(store.list("gas"), [])
+
     def test_imports_legacy_gas_database(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
