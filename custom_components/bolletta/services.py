@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+import sqlite3
 import logging
 from pathlib import Path
 from typing import Any
@@ -45,9 +46,17 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     for supply, legacy_path in legacy_sources.items():
         existing = await hass.async_add_executor_job(store.list, supply, 1)
         if not existing and legacy_path.is_file():
-            imported = await hass.async_add_executor_job(
-                import_legacy_database, legacy_path, supply, store
-            )
+            try:
+                imported = await hass.async_add_executor_job(
+                    import_legacy_database, legacy_path, supply, store
+                )
+            except (OSError, sqlite3.DatabaseError, ValueError):
+                # A damaged or incompatible legacy DB must not prevent HA startup.
+                _LOGGER.exception(
+                    "Unable to import legacy %s database; it was left untouched",
+                    supply,
+                )
+                continue
             if imported:
                 _LOGGER.info("Imported %s legacy %s snapshots", imported, supply)
 
