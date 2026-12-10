@@ -1,0 +1,1547 @@
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+
+
+sensor:
+  - platform: raccolta_rifiuti
+    calendar_entity_id: calendar.raccolta_rifiuti
+    
+homeassistant:
+  packages: !include_dir_named packages
+  allowlist_external_dirs:
+    - /config/www/gemini
+    - /config/www/cam_snapshots
+    
+python_script:
+
+shell_command:
+  analizza_foto: "python3 /config/gemini_vision.py"    # Primo balcone (Terrazzo)
+  rilevazione_balcone: "python3 /config/gemini_balcone.py" # Secondo balcone (Cortile)
+  cctv_purge_terrazzo_loop_24h: 'find /config/www/media/cctv/terrazzo/loop -type f -name "*.mp4" -mmin +1440 -delete'
+  cctv_purge_balcone_loop_24h: 'find /config/www/media/cctv/balcone/loop -type f -name "*.mp4" -mmin +1440 -delete'
+  bollette_init_db: "/usr/local/bin/python3 /config/bollette/init_bollette_db.py"
+
+  bollette_snapshot_corrente: >-
+    /usr/local/bin/python3 /config/bollette/snapshot_bolletta.py
+    '{"source":"{{ source | default("manual") }}","captured_at":"{{ now().isoformat() }}","snapshot_year":{{ now().year }},"snapshot_month":{{ now().month }},"period_label":"{{ states("sensor.periodo_bolletta_corrente") }}","totale_consumi_bimestrale":"{{ states("sensor.totale_consumi_bimestrale") }}","subtotale_quota_consumi":"{{ states("sensor.subtotale_quota_consumi") }}","quota_vendita_energia":"{{ states("sensor.quota_vendita_energia") }}","quota_spesa_rete_e_oneri":"{{ states("sensor.quota_spesa_rete_e_oneri") }}","totale_costi_fissi_bolletta":"{{ states("sensor.totale_costi_fissi_bolletta") }}","quota_fissa_bimestrale":"{{ states("sensor.quota_fissa_bimestrale") }}","quota_potenza_6kw_bimestrale":"{{ states("sensor.quota_potenza_6kw_bimestrale") }}","imponibile_iva_bolletta":"{{ states("sensor.imponibile_iva_bolletta") }}","totale_imposte_e_accise":"{{ states("sensor.totale_imposte_e_accise") }}","iva_bolletta":"{{ states("sensor.iva_bolletta") }}","accise_bimestrali":"{{ states("sensor.accise_bimestrali") }}","canone_rai_bimestrale":"{{ states("sensor.canone_rai_bimestrale") }}","totale_bolletta_stimata":"{{ states("sensor.totale_bolletta_stimata") }}"}'
+
+  bollette_import_gen_feb_2026: >-
+    /usr/local/bin/python3 /config/bollette/snapshot_bolletta.py
+    '{"source":"import","captured_at":"2026-02-28T23:55:00","snapshot_year":2026,"snapshot_month":1,"period_label":"GENNAIO-FEBBRAIO 2026","totale_consumi_bimestrale":409.60,"subtotale_quota_consumi":77.18,"quota_vendita_energia":58.74,"quota_spesa_rete_e_oneri":18.44,"totale_costi_fissi_bolletta":51.77,"quota_fissa_bimestrale":28.05,"quota_potenza_6kw_bimestrale":23.72,"imponibile_iva_bolletta":128.95,"totale_imposte_e_accise":22.19,"iva_bolletta":12.89,"accise_bimestrali":9.30,"canone_rai_bimestrale":18.00,"totale_bolletta_stimata":169.14,"note":"Import manuale da energia acquistata: gennaio 267.7 kWh, febbraio 141.9 kWh"}'
+    
+  bollette_gas_snapshot_corrente: >-
+    /usr/local/bin/python3 /config/bollette/snapshot_bolletta_gas.py
+    '{"source":"{{ source | default("manual") }}","captured_at":"{{ now().isoformat() }}","snapshot_year":{{ now().year }},"snapshot_month":{{ now().month }},"period_label":"{{ states("sensor.periodo_bolletta_gas_corrente") }}","totale_consumi_bimestrale":"{{ states("sensor.gas_consumo_bimestrale_stimato") }}","subtotale_quota_consumi":"{{ states("sensor.bolletta_gas_subtotale_consumi") }}","quota_vendita_gas":"{{ states("sensor.bolletta_gas_quota_vendita") }}","quota_spesa_rete_e_oneri":"{{ states("sensor.bolletta_gas_rete_e_oneri") }}","totale_costi_fissi_bolletta":"{{ states("sensor.bolletta_gas_costi_fissi") }}","quota_fissa_commercializzazione":"{{ states("sensor.bolletta_gas_commercializzazione_fissa") }}","quota_fissa_rete_oneri":"{{ states("sensor.bolletta_gas_rete_fissa") }}","imponibile_iva_bolletta":"{{ states("sensor.bolletta_gas_imponibile") }}","totale_imposte_e_iva":"{{ states("sensor.bolletta_gas_imposte_e_iva") }}","iva_bolletta":"{{ states("sensor.bolletta_gas_iva") }}","accise_bimestrali":"{{ states("sensor.bolletta_gas_accise") }}","totale_bolletta_stimata":"{{ states("sensor.gas_previsione_bolletta_bimestrale") }}"}'
+  
+  bollette_gas_import_set_ott_2026: >-
+    /usr/local/bin/python3 /config/bollette/snapshot_bolletta_gas.py
+    '{"source":"import","captured_at":"2026-10-31T23:55:00","snapshot_year":2026,"snapshot_month":9,"period_label":"SETTEMBRE-OTTOBRE 2026","totale_consumi_bimestrale":6.00,"subtotale_quota_consumi":3.94,"quota_vendita_gas":2.84,"quota_spesa_rete_e_oneri":1.10,"totale_costi_fissi_bolletta":36.10,"quota_fissa_commercializzazione":24.00,"quota_fissa_rete_oneri":12.10,"imponibile_iva_bolletta":40.43,"totale_imposte_e_iva":8.76,"iva_bolletta":8.37,"accise_bimestrali":0.39,"totale_bolletta_stimata":48.80,"note":"Import reale da bolletta Plenitude n. 2639637704: 6 Smc (settembre 0 Smc, ottobre 6 Smc)"}'
+  
+  bollette_gas_import_gen_feb_2026: >-
+    /usr/local/bin/python3 /config/bollette/snapshot_bolletta_gas.py
+    '{"source":"import","captured_at":"2026-02-28T23:55:00","snapshot_year":2026,"snapshot_month":1,"period_label":"GENNAIO-FEBBRAIO 2026","totale_consumi_bimestrale":19.00,"subtotale_quota_consumi":12.33,"quota_vendita_gas":9.00,"quota_spesa_rete_e_oneri":3.33,"totale_costi_fissi_bolletta":36.10,"quota_fissa_commercializzazione":24.00,"quota_fissa_rete_oneri":12.10,"imponibile_iva_bolletta":49.69,"totale_imposte_e_iva":10.56,"iva_bolletta":9.30,"accise_bimestrali":1.26,"totale_bolletta_stimata":58.99,"note":"Import reale da bolletta Plenitude n. 2613428170: 19 Smc (gennaio 9 Smc, febbraio 10 Smc)"}'
+
+  bollette_gas_import_mar_apr_2026: >-
+    /usr/local/bin/python3 /config/bollette/snapshot_bolletta_gas.py
+    '{"source":"import","captured_at":"2026-04-30T23:55:00","snapshot_year":2026,"snapshot_month":3,"period_label":"MARZO-APRILE 2026","totale_consumi_bimestrale":13.00,"subtotale_quota_consumi":8.24,"quota_vendita_gas":6.16,"quota_spesa_rete_e_oneri":2.08,"totale_costi_fissi_bolletta":36.10,"quota_fissa_commercializzazione":24.00,"quota_fissa_rete_oneri":12.10,"imponibile_iva_bolletta":45.20,"totale_imposte_e_iva":9.71,"iva_bolletta":8.85,"accise_bimestrali":0.86,"totale_bolletta_stimata":54.05,"note":"Import reale da bolletta Plenitude n. 2620555310: 13 Smc (marzo 5 Smc, aprile 8 Smc)"}'
+
+  bollette_gas_import_mag_giu_2026: >-
+    /usr/local/bin/python3 /config/bollette/snapshot_bolletta_gas.py
+    '{"source":"import","captured_at":"2026-06-30T23:55:00","snapshot_year":2026,"snapshot_month":5,"period_label":"MAGGIO-GIUGNO 2026","totale_consumi_bimestrale":8.00,"subtotale_quota_consumi":5.00,"quota_vendita_gas":3.79,"quota_spesa_rete_e_oneri":1.21,"totale_costi_fissi_bolletta":36.10,"quota_fissa_commercializzazione":24.00,"quota_fissa_rete_oneri":12.10,"imponibile_iva_bolletta":41.62,"totale_imposte_e_iva":9.01,"iva_bolletta":8.49,"accise_bimestrali":0.52,"totale_bolletta_stimata":50.11,"note":"Import reale da bolletta Plenitude n. 2626293354: 8 Smc (maggio 6 Smc, giugno 2 Smc)"}'
+
+  bollette_gas_import_lug_ago_2026: >-
+    /usr/local/bin/python3 /config/bollette/snapshot_bolletta_gas.py
+    '{"source":"import","captured_at":"2026-08-31T23:55:00","snapshot_year":2026,"snapshot_month":7,"period_label":"LUGLIO-AGOSTO 2026","totale_consumi_bimestrale":3.00,"subtotale_quota_consumi":1.89,"quota_vendita_gas":1.43,"quota_spesa_rete_e_oneri":0.46,"totale_costi_fissi_bolletta":36.10,"quota_fissa_commercializzazione":24.00,"quota_fissa_rete_oneri":12.10,"imponibile_iva_bolletta":38.18,"totale_imposte_e_iva":8.34,"iva_bolletta":8.15,"accise_bimestrali":0.19,"totale_bolletta_stimata":46.33,"note":"Import reale da bolletta Plenitude n. 2632846597: 3 Smc (luglio 2 Smc, agosto 1 Smc)"}'
+
+sql:
+  - name: Bollette DB records
+    unique_id: bollette_db_records
+    db_url: sqlite:////config/bollette/bollette.db
+    query: >
+      SELECT COUNT(*) AS records
+      FROM bollette_storico;
+    column: records
+    icon: mdi:database-check
+
+  - name: Bollette ultimo snapshot
+    unique_id: bollette_ultimo_snapshot
+    db_url: sqlite:////config/bollette/bollette.db
+    query: >
+      SELECT
+        totale_bolletta_stimata AS totale,
+        period_key,
+        period_label,
+        period_start,
+        period_end,
+        captured_at,
+        totale_consumi_bimestrale,
+        subtotale_quota_consumi,
+        quota_vendita_energia,
+        quota_spesa_rete_e_oneri,
+        totale_costi_fissi_bolletta,
+        quota_fissa_bimestrale,
+        quota_potenza_6kw_bimestrale,
+        imponibile_iva_bolletta,
+        totale_imposte_e_accise,
+        iva_bolletta,
+        accise_bimestrali,
+        canone_rai_bimestrale,
+        source
+      FROM bollette_storico
+      ORDER BY period_order DESC
+      LIMIT 1;
+    column: totale
+    unit_of_measurement: "€"
+    icon: mdi:receipt-text-check
+
+  - name: Bollette snapshot selezionato
+    unique_id: bollette_snapshot_selezionato
+    db_url: sqlite:////config/bollette/bollette.db
+    query: >
+      {% set periodo = states('input_select.bolletta_periodo_visualizzato') %}
+      {% set corrente = states('sensor.periodo_bolletta_corrente') %}
+      SELECT
+        totale_bolletta_stimata AS totale,
+        period_key,
+        period_label,
+        period_start,
+        period_end,
+        captured_at,
+        totale_consumi_bimestrale,
+        subtotale_quota_consumi,
+        quota_vendita_energia,
+        quota_spesa_rete_e_oneri,
+        totale_costi_fissi_bolletta,
+        quota_fissa_bimestrale,
+        quota_potenza_6kw_bimestrale,
+        imponibile_iva_bolletta,
+        totale_imposte_e_accise,
+        iva_bolletta,
+        accise_bimestrali,
+        canone_rai_bimestrale,
+        source,
+        note
+      FROM bollette_storico
+      {% if periodo != corrente %}
+      WHERE period_label = '{{ periodo | replace("'", "''") }}'
+      {% endif %}
+      ORDER BY period_order DESC
+      LIMIT 1;
+    column: totale
+    unit_of_measurement: "€"
+    icon: mdi:database-eye
+  
+  - name: Bollette grafico 12 mesi
+    unique_id: bollette_grafico_12_mesi
+    db_url: sqlite:////config/bollette/bollette.db
+    query: >
+      {% set m = now().month %}
+      {% set y = now().year %}
+      {% set sm = 1 if m in [1, 2] else 3 if m in [3, 4] else 5 if m in [5, 6] else 7 if m in [7, 8] else 9 if m in [9, 10] else 11 %}
+      {% set current_start = '%04d-%02d-01' | format(y, sm) %}
+      {% set current_key = '%04d-%02d' | format(y, sm) %}
+      WITH RECURSIVE seq(n) AS (
+        SELECT 5
+        UNION ALL
+        SELECT n - 1
+        FROM seq
+        WHERE n > 0
+      ),
+      periods AS (
+        SELECT
+          n,
+          strftime('%Y-%m', date('{{ current_start }}', '-' || (n * 2) || ' months')) AS period_key,
+          CAST(strftime('%Y', date('{{ current_start }}', '-' || (n * 2) || ' months')) AS INTEGER) AS period_year,
+          CAST(strftime('%m', date('{{ current_start }}', '-' || (n * 2) || ' months')) AS INTEGER) AS period_month,
+          CAST(strftime('%Y%m', date('{{ current_start }}', '-' || (n * 2) || ' months')) AS INTEGER) AS period_order
+        FROM seq
+      ),
+      data AS (
+        SELECT
+          p.period_order,
+          p.period_key,
+          CASE p.period_month
+            WHEN 1 THEN 'GEN-FEB'
+            WHEN 3 THEN 'MAR-APR'
+            WHEN 5 THEN 'MAG-GIU'
+            WHEN 7 THEN 'LUG-AGO'
+            WHEN 9 THEN 'SET-OTT'
+            WHEN 11 THEN 'NOV-DIC'
+          END || ' ' || p.period_year AS period_label_short,
+
+          CASE
+            WHEN p.period_key = '{{ current_key }}'
+              THEN {{ states('sensor.totale_bolletta_stimata') | float(0) | round(2) }}
+            ELSE h.totale_bolletta_stimata
+          END AS totale_bolletta,
+
+          CASE
+            WHEN p.period_key = '{{ current_key }}'
+              THEN {{ states('sensor.subtotale_quota_consumi') | float(0) | round(2) }}
+            ELSE h.subtotale_quota_consumi
+          END AS quota_consumi,
+
+          CASE
+            WHEN p.period_key = '{{ current_key }}'
+              THEN {{ states('sensor.totale_consumi_bimestrale') | float(0) | round(2) }}
+            ELSE h.totale_consumi_bimestrale
+          END AS consumi_kwh
+
+        FROM periods p
+        LEFT JOIN bollette_storico h
+          ON h.period_key = p.period_key
+      ),
+      ordered AS (
+        SELECT *
+        FROM data
+        ORDER BY period_order
+      )
+      SELECT
+        COUNT(*) AS periodi,
+        group_concat(period_label_short, '|') AS labels,
+        group_concat(
+          CASE
+            WHEN totale_bolletta IS NULL THEN 'null'
+            ELSE printf('%.2f', totale_bolletta)
+          END,
+          '|'
+        ) AS totale_bolletta,
+        group_concat(
+          CASE
+            WHEN quota_consumi IS NULL THEN 'null'
+            ELSE printf('%.2f', quota_consumi)
+          END,
+          '|'
+        ) AS quota_consumi,
+        group_concat(
+          CASE
+            WHEN consumi_kwh IS NULL THEN 'null'
+            ELSE printf('%.2f', consumi_kwh)
+          END,
+          '|'
+        ) AS consumi_kwh
+      FROM ordered;
+    column: periodi
+    icon: mdi:chart-bar
+    
+  - name: Bollette Gas DB records
+    unique_id: bollette_gas_db_records
+    db_url: sqlite:////config/bollette/bollette_gas.db
+    query: >
+      SELECT COUNT(*) AS records
+      FROM bollette_gas_storico;
+    column: records
+    icon: mdi:database-check
+
+  - name: Bollette Gas ultimo snapshot
+    unique_id: bollette_gas_ultimo_snapshot
+    db_url: sqlite:////config/bollette/bollette_gas.db
+    query: >
+      SELECT
+        totale_bolletta_stimata AS totale,
+        period_key,
+        period_label,
+        period_start,
+        period_end,
+        captured_at,
+        totale_consumi_bimestrale,
+        subtotale_quota_consumi,
+        quota_vendita_gas,
+        quota_spesa_rete_e_oneri,
+        totale_costi_fissi_bolletta,
+        quota_fissa_commercializzazione,
+        quota_fissa_rete_oneri,
+        imponibile_iva_bolletta,
+        totale_imposte_e_iva,
+        iva_bolletta,
+        accise_bimestrali,
+        source
+      FROM bollette_gas_storico
+      ORDER BY period_order DESC
+      LIMIT 1;
+    column: totale
+    unit_of_measurement: "€"
+    icon: mdi:receipt-text-check
+
+  - name: Bollette Gas snapshot selezionato
+    unique_id: bollette_gas_snapshot_selezionato
+    db_url: sqlite:////config/bollette/bollette_gas.db
+    query: >
+      {% set periodo = states('input_select.bolletta_gas_periodo_visualizzato') %}
+      {% set corrente = states('sensor.periodo_bolletta_gas_corrente') %}
+      SELECT
+        totale_bolletta_stimata AS totale,
+        period_key,
+        period_label,
+        period_start,
+        period_end,
+        captured_at,
+        totale_consumi_bimestrale,
+        subtotale_quota_consumi,
+        quota_vendita_gas,
+        quota_spesa_rete_e_oneri,
+        totale_costi_fissi_bolletta,
+        quota_fissa_commercializzazione,
+        quota_fissa_rete_oneri,
+        imponibile_iva_bolletta,
+        totale_imposte_e_iva,
+        iva_bolletta,
+        accise_bimestrali,
+        source,
+        note
+      FROM bollette_gas_storico
+      {% if periodo != corrente %}
+      WHERE period_label = '{{ periodo | replace("'", "''") }}'
+      {% endif %}
+      ORDER BY period_order DESC
+      LIMIT 1;
+    column: totale
+    unit_of_measurement: "€"
+    icon: mdi:database-eye
+    
+  - name: Bollette Gas grafico 12 mesi
+    unique_id: bollette_gas_grafico_12_mesi
+    db_url: sqlite:////config/bollette/bollette_gas.db
+    query: >
+      {% set m = now().month %}
+      {% set y = now().year %}
+      {% set sm = 1 if m in [1, 2] else 3 if m in [3, 4] else 5 if m in [5, 6] else 7 if m in [7, 8] else 9 if m in [9, 10] else 11 %}
+      {% set current_start = '%04d-%02d-01' | format(y, sm) %}
+      {% set current_key = '%04d-%02d' | format(y, sm) %}
+      WITH RECURSIVE seq(n) AS (
+        SELECT 5
+        UNION ALL
+        SELECT n - 1
+        FROM seq
+        WHERE n > 0
+      ),
+      periods AS (
+        SELECT
+          n,
+          strftime('%Y-%m', date('{{ current_start }}', '-' || (n * 2) || ' months')) AS period_key,
+          CAST(strftime('%Y', date('{{ current_start }}', '-' || (n * 2) || ' months')) AS INTEGER) AS period_year,
+          CAST(strftime('%m', date('{{ current_start }}', '-' || (n * 2) || ' months')) AS INTEGER) AS period_month,
+          CAST(strftime('%Y%m', date('{{ current_start }}', '-' || (n * 2) || ' months')) AS INTEGER) AS period_order
+        FROM seq
+      ),
+      data AS (
+        SELECT
+          p.period_order,
+          p.period_key,
+          CASE p.period_month
+            WHEN 1 THEN 'GEN-FEB'
+            WHEN 3 THEN 'MAR-APR'
+            WHEN 5 THEN 'MAG-GIU'
+            WHEN 7 THEN 'LUG-AGO'
+            WHEN 9 THEN 'SET-OTT'
+            WHEN 11 THEN 'NOV-DIC'
+          END || ' ' || p.period_year AS period_label_short,
+
+          CASE
+            WHEN p.period_key = '{{ current_key }}'
+              THEN {{ states('sensor.gas_previsione_bolletta_bimestrale') | float(0) | round(2) }}
+            ELSE h.totale_bolletta_stimata
+          END AS totale_bolletta,
+
+          CASE
+            WHEN p.period_key = '{{ current_key }}'
+              THEN {{ states('sensor.bolletta_gas_subtotale_consumi') | float(0) | round(2) }}
+            ELSE h.subtotale_quota_consumi
+          END AS quota_consumi,
+
+          CASE
+            WHEN p.period_key = '{{ current_key }}'
+              THEN {{ states('sensor.gas_consumo_bimestrale_stimato') | float(0) | round(2) }}
+            ELSE h.totale_consumi_bimestrale
+          END AS consumi_smc
+
+        FROM periods p
+        LEFT JOIN bollette_gas_storico h
+          ON h.period_key = p.period_key
+      ),
+      ordered AS (
+        SELECT *
+        FROM data
+        ORDER BY period_order
+      )
+      SELECT
+        COUNT(*) AS periodi,
+        group_concat(period_label_short, '|') AS labels,
+        group_concat(
+          CASE
+            WHEN totale_bolletta IS NULL THEN 'null'
+            ELSE printf('%.2f', totale_bolletta)
+          END,
+          '|'
+        ) AS totale_bolletta,
+        group_concat(
+          CASE
+            WHEN quota_consumi IS NULL THEN 'null'
+            ELSE printf('%.2f', quota_consumi)
+          END,
+          '|'
+        ) AS quota_consumi,
+        group_concat(
+          CASE
+            WHEN consumi_smc IS NULL THEN 'null'
+            ELSE printf('%.2f', consumi_smc)
+          END,
+          '|'
+        ) AS consumi_smc
+      FROM ordered;
+    column: periodi
+    icon: mdi:chart-bar
+    
+rest:
+  # 1. CLASSIFICA
+  - resource: https://api.football-data.org/v4/competitions/SA/standings
+    headers:
+      X-Auth-Token: !secret football_data_token
+    scan_interval: 3600
+    sensor:
+      - name: "Classifica Serie A FootballData"
+        unique_id: classifica_serie_a_footballdata
+        value_template: "{{ value_json.competition.name }}"
+        json_attributes:
+          - standings
+
+  # 2. ULTIMO RISULTATO
+  - resource: https://api.football-data.org/v4/teams/113/matches?status=FINISHED&limit=1
+    headers:
+      X-Auth-Token: !secret football_data_token
+    scan_interval: 3600
+    sensor:
+      - name: "Napoli Ultimo Risultato"
+        unique_id: napoli_ultimo_risultato
+        value_template: "Ultima Partita"
+        json_attributes:
+          - matches
+
+  # 3. STORICO RECENTE E PROSSIME
+  - resource: "https://api.football-data.org/v4/teams/113/matches"
+    headers:
+      X-Auth-Token: !secret football_data_token
+    scan_interval: 3600
+    sensor:
+      - name: "Napoli Matches Full"
+        unique_id: napoli_matches_full
+        value_template: "{{ value_json.matches | length }}"
+        json_attributes:
+          - matches
+
+  # 4. ROSA SQUADRA
+  - resource: https://api.football-data.org/v4/teams/113
+    headers:
+      X-Auth-Token: !secret football_data_token
+    scan_interval: 86400
+    sensor:
+      - name: "Napoli Rosa Squadra"
+        unique_id: napoli_rosa_squadra
+        value_template: "{{ value_json.squad | length }} Giocatori"
+        json_attributes:
+          - squad
+          - coach
+          - venue
+          - runningCompetitions
+
+  # 5. STATISTICHE SQUADRA
+  - resource: https://api.football-data.org/v4/competitions/SA/standings
+    headers:
+      X-Auth-Token: !secret football_data_token
+    scan_interval: 3600
+    sensor:
+      - name: "Napoli Statistiche"
+        unique_id: napoli_statistiche
+        value_template: >
+          {% set team = value_json.standings[0].table | selectattr('team.id', 'eq', 113) | first %}
+          {{ team.points }} PT
+        json_attributes_path: "$.standings[0].table[?(@.team.id==113)]"
+        json_attributes:
+          - position
+          - playedGames
+          - form
+          - won
+          - draw
+          - lost
+          - points
+          - goalsFor
+          - goalsAgainst
+          - goalDifference
+
+  # 6. CALENDARIO COMPLETO SERIE A
+  - resource: https://api.football-data.org/v4/competitions/SA/matches
+    headers:
+      X-Auth-Token: !secret football_data_token
+    scan_interval: 120
+    sensor:
+      - name: "Serie A Matches Full"
+        unique_id: serie_a_matches_full
+        value_template: >
+          {% if value_json.resultSet is defined and value_json.resultSet.count is defined %}
+            {{ value_json.resultSet.count }}
+          {% elif value_json.matches is defined %}
+            {{ value_json.matches | length }}
+          {% else %}
+            0
+          {% endif %}
+        json_attributes:
+          - competition
+          - season
+          - resultSet
+          - matches
+          
+
+              
+# 1) Aggiungi questi helper sotto input_text:
+input_text:
+  voice_route_last_satellite:
+    name: Voice Route Last Satellite
+    max: 255
+
+  voice_timer_owner_satellite:
+    name: Voice Timer Owner Satellite
+    max: 255
+
+# 2) Dentro intent_script: sostituisci i blocchi LocalTimer* e LocalReminder*
+intent_script:
+  LocalTimerMinutes:
+    async_action: false
+    action:
+      - variables:
+          target_satellite: >-
+            {% set sat = states('input_text.voice_route_last_satellite') | trim %}
+            {% if sat in [
+              'assist_satellite.home_assistant_voice_0a09d3_assist_satellite',
+              'assist_satellite.home_assistant_voice_0abf5f_assist_satellite',
+              'assist_satellite.gennaro_ws_1_assist_satellite'
+            ] %}
+              {{ sat }}
+            {% else %}
+              assist_satellite.home_assistant_voice_0a09d3_assist_satellite
+            {% endif %}
+      - choose:
+          - conditions: "{{ target_satellite == 'assist_satellite.home_assistant_voice_0abf5f_assist_satellite' }}"
+            sequence:
+              - action: esphome.home_assistant_voice_0abf5f_start_local_timer
+                data:
+                  seconds: "{{ duration | int * 60 }}"
+                  name: ""
+          - conditions: "{{ target_satellite == 'assist_satellite.gennaro_ws_1_assist_satellite' }}"
+            sequence:
+              - action: esphome.gennaro_waveshare_1_start_local_timer
+                data:
+                  seconds: "{{ duration | int * 60 }}"
+                  name: ""
+        default:
+          - action: esphome.home_assistant_voice_0a09d3_start_local_timer
+            data:
+              seconds: "{{ duration | int * 60 }}"
+              name: ""
+    speech:
+      text: "Timer avviato."
+
+  LocalTimerSeconds:
+    async_action: false
+    action:
+      - variables:
+          target_satellite: >-
+            {% set sat = states('input_text.voice_route_last_satellite') | trim %}
+            {% if sat in [
+              'assist_satellite.home_assistant_voice_0a09d3_assist_satellite',
+              'assist_satellite.home_assistant_voice_0abf5f_assist_satellite',
+              'assist_satellite.gennaro_ws_1_assist_satellite'
+            ] %}
+              {{ sat }}
+            {% else %}
+              assist_satellite.home_assistant_voice_0a09d3_assist_satellite
+            {% endif %}
+      - choose:
+          - conditions: "{{ target_satellite == 'assist_satellite.home_assistant_voice_0abf5f_assist_satellite' }}"
+            sequence:
+              - action: esphome.home_assistant_voice_0abf5f_start_local_timer
+                data:
+                  seconds: "{{ duration | int }}"
+                  name: ""
+          - conditions: "{{ target_satellite == 'assist_satellite.gennaro_ws_1_assist_satellite' }}"
+            sequence:
+              - action: esphome.gennaro_waveshare_1_start_local_timer
+                data:
+                  seconds: "{{ duration | int }}"
+                  name: ""
+        default:
+          - action: esphome.home_assistant_voice_0a09d3_start_local_timer
+            data:
+              seconds: "{{ duration | int }}"
+              name: ""
+    speech:
+      text: "Timer avviato."
+
+  LocalTimerHours:
+    async_action: false
+    action:
+      - variables:
+          target_satellite: >-
+            {% set sat = states('input_text.voice_route_last_satellite') | trim %}
+            {% if sat in [
+              'assist_satellite.home_assistant_voice_0a09d3_assist_satellite',
+              'assist_satellite.home_assistant_voice_0abf5f_assist_satellite',
+              'assist_satellite.gennaro_ws_1_assist_satellite'
+            ] %}
+              {{ sat }}
+            {% else %}
+              assist_satellite.home_assistant_voice_0a09d3_assist_satellite
+            {% endif %}
+      - choose:
+          - conditions: "{{ target_satellite == 'assist_satellite.home_assistant_voice_0abf5f_assist_satellite' }}"
+            sequence:
+              - action: esphome.home_assistant_voice_0abf5f_start_local_timer
+                data:
+                  seconds: "{{ duration | int * 3600 }}"
+                  name: ""
+          - conditions: "{{ target_satellite == 'assist_satellite.gennaro_ws_1_assist_satellite' }}"
+            sequence:
+              - action: esphome.gennaro_waveshare_1_start_local_timer
+                data:
+                  seconds: "{{ duration | int * 3600 }}"
+                  name: ""
+        default:
+          - action: esphome.home_assistant_voice_0a09d3_start_local_timer
+            data:
+              seconds: "{{ duration | int * 3600 }}"
+              name: ""
+    speech:
+      text: "Timer avviato."
+
+  LocalTimerStatus:
+    speech:
+      text: >-
+        {% set sat = states('input_text.voice_route_last_satellite') | trim %}
+
+        {% if sat == 'assist_satellite.home_assistant_voice_0abf5f_assist_satellite' %}
+          {% set active_entity = 'binary_sensor.havpe_2_timer_locale_attivo' %}
+          {% set remaining_entity = 'sensor.havpe_2_timer_locale_rimanente' %}
+        {% elif sat == 'assist_satellite.gennaro_ws_1_assist_satellite' %}
+          {% set active_entity = 'binary_sensor.gennaro_ws_1_timer_locale_attivo' %}
+          {% set remaining_entity = 'sensor.gennaro_ws_1_timer_locale_rimanente' %}
+        {% else %}
+          {% set active_entity = 'binary_sensor.home_assistant_voice_voice_pe_timer_locale_attivo' %}
+          {% set remaining_entity = 'sensor.home_assistant_voice_voice_pe_timer_locale_rimanente' %}
+        {% endif %}
+
+        {% if is_state(active_entity, 'on') %}
+          {% set remaining = states(remaining_entity) %}
+          {% if remaining not in ['unknown', 'unavailable', 'none', 'nessuno', ''] %}
+            Mancano {{ remaining }}.
+          {% else %}
+            C'è un timer attivo, ma non riesco a leggere il tempo rimanente.
+          {% endif %}
+        {% else %}
+          Non c'è nessun timer attivo su questo satellite.
+        {% endif %}
+
+  LocalReminderCreateToday:
+    async_action: false
+    action:
+      - variables:
+          raw_time: "{{ time | string | replace('.', ':') | trim }}"
+          message_text: "{{ message | string | trim }}"
+          target_satellite_entity: >-
+            {% set sat = states('input_text.voice_route_last_satellite') | trim %}
+            {% if sat in [
+              'assist_satellite.home_assistant_voice_0a09d3_assist_satellite',
+              'assist_satellite.home_assistant_voice_0abf5f_assist_satellite',
+              'assist_satellite.gennaro_ws_1_assist_satellite'
+            ] %}
+              {{ sat }}
+            {% else %}
+              assist_satellite.home_assistant_voice_0a09d3_assist_satellite
+            {% endif %}
+          when_value: >-
+            {% if ':' not in raw_time or message_text == '' %}
+              invalid
+            {% else %}
+              {% set t = today_at(raw_time) %}
+              {% if t > now() %}
+                {{ t.strftime('%Y-%m-%d %H:%M:%S') }}
+              {% else %}
+                {{ (t + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') }}
+              {% endif %}
+            {% endif %}
+      - choose:
+          - conditions: "{{ when_value != 'invalid' }}"
+            sequence:
+              - action: script.voice_assist_crea_promemoria_router
+                data:
+                  summary: "{{ message_text }}"
+                  when: "{{ when_value }}"
+                  target_satellite_entity: "{{ target_satellite_entity }}"
+    speech:
+      text: >-
+        {% set raw_time = time | string | replace('.', ':') | trim %}
+        {% set message_text = message | string | trim %}
+        {% if ':' in raw_time and message_text != '' %}
+          Promemoria creato: {{ message_text }} alle {{ raw_time }}.
+        {% else %}
+          Dimmi l'orario nel formato 9:30 o 21:15.
+        {% endif %}
+
+  LocalReminderCreateTomorrow:
+    async_action: false
+    action:
+      - variables:
+          raw_time: "{{ time | string | replace('.', ':') | trim }}"
+          message_text: "{{ message | string | trim }}"
+          target_satellite_entity: >-
+            {% set sat = states('input_text.voice_route_last_satellite') | trim %}
+            {% if sat in [
+              'assist_satellite.home_assistant_voice_0a09d3_assist_satellite',
+              'assist_satellite.home_assistant_voice_0abf5f_assist_satellite',
+              'assist_satellite.gennaro_ws_1_assist_satellite'
+            ] %}
+              {{ sat }}
+            {% else %}
+              assist_satellite.home_assistant_voice_0a09d3_assist_satellite
+            {% endif %}
+          when_value: >-
+            {% if ':' not in raw_time or message_text == '' %}
+              invalid
+            {% else %}
+              {% set t = today_at(raw_time) + timedelta(days=1) %}
+              {{ t.strftime('%Y-%m-%d %H:%M:%S') }}
+            {% endif %}
+      - choose:
+          - conditions: "{{ when_value != 'invalid' }}"
+            sequence:
+              - action: script.voice_assist_crea_promemoria_router
+                data:
+                  summary: "{{ message_text }}"
+                  when: "{{ when_value }}"
+                  target_satellite_entity: "{{ target_satellite_entity }}"
+    speech:
+      text: >-
+        {% set raw_time = time | string | replace('.', ':') | trim %}
+        {% set message_text = message | string | trim %}
+        {% if ':' in raw_time and message_text != '' %}
+          Promemoria creato per domani: {{ message_text }} alle {{ raw_time }}.
+        {% else %}
+          Dimmi l'orario nel formato 9:30 o 21:15.
+        {% endif %}
+
+  LocalReminderList:
+    async_action: false
+    action:
+      - action: calendar.get_events
+        target:
+          entity_id: calendar.calendario
+        data:
+          start_date_time: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+          duration:
+            hours: 24
+        response_variable: result
+      - stop: ""
+        response_variable: result
+    speech:
+      text: >-
+        {% set cal = action_response.get('calendar.calendario', {}) %}
+        {% set events = cal.get('events', []) %}
+        {% set ns = namespace(reminders=[]) %}
+        {% for e in events %}
+          {% set desc = e.description | default('', true) | string %}
+          {% if desc == 'voice_pe_reminder' or desc.startswith('voice_assist_reminder|') %}
+            {% set ns.reminders = ns.reminders + [e] %}
+          {% endif %}
+        {% endfor %}
+        {% if ns.reminders | count == 0 %}
+          Non hai promemoria nelle prossime 24 ore.
+        {% else %}
+          {% set out = namespace(lines=[]) %}
+          {% for e in ns.reminders[:3] %}
+            {% set hhmm = as_timestamp(e.start) | timestamp_custom('%H:%M', true) %}
+            {% set out.lines = out.lines + [e.summary ~ ' alle ' ~ hhmm] %}
+          {% endfor %}
+          Hai {{ ns.reminders | count }} promemoria nelle prossime 24 ore. {{ out.lines | join(', ') }}{% if ns.reminders | count > 3 %}, e altri {{ (ns.reminders | count) - 3 }}{% endif %}.
+        {% endif %}
+
+
+logger:
+  logs:
+    homeassistant.components.conversation: debug
+    homeassistant.components.conversation.chat_log: debug
+    homeassistant.components.google_generative_ai_conversation: debug
+    
+shopping_list:
+
+rest_command:
+  openrouter_web_search:
+    url: "https://openrouter.ai/api/v1/chat/completions"
+    method: POST
+    headers:
+      Authorization: !secret openrouter_auth_header_web
+    content_type: "application/json"
+    timeout: 15
+    payload: >-
+      {% set body = {
+        "model": "google/gemini-2.5-flash-lite",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Rispondi sempre in italiano. Interpreta espressioni temporali come oggi, domani, prossima, ultimo, stasera rispetto alla data odierna fornita nel messaggio utente. Scarta risultati con date passate rispetto a quella data. Usa la ricerca web quando serve. Restituisci solo la risposta finale, in una sola frase breve, massimo 18 parole, senza preamboli."
+          },
+          {
+            "role": "user",
+            "content": "Data odierna: " ~ now().strftime('%Y-%m-%d') ~ ". Richiesta utente: " ~ query
+          }
+        ],
+        "tools": [
+          {
+            "type": "openrouter:web_search",
+            "parameters": {
+              "engine": "exa",
+              "max_results": 3,
+              "max_total_results": 3,
+              "search_context_size": "low"
+            }
+          }
+        ],
+        "temperature": 0.4,
+        "max_completion_tokens": 1000
+      } %}
+      {{ body | to_json }}
+      }
+      
+  agent_dvr_trigger_evento_balcone:
+    url: "http://192.168.68.56:8090/command/triggerRecord?oid=2&ot=2"
+    method: get
+    timeout: 10
+    
+  agent_dvr_trigger_evento_terrazzo:
+    url: "http://192.168.68.56:8090/command/triggerRecord?oid=4&ot=2"
+    method: get
+    timeout: 10
+      
+ring_intercom_camera:
+      
+template:
+  - sensor:
+      - name: Bolletta vista periodo
+        unique_id: bolletta_vista_periodo
+        icon: mdi:calendar-month-outline
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.periodo_bolletta_corrente') }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'period_label') | default(p, true) }}
+          {% endif %}
+
+      - name: Bolletta vista totale consumi bimestre
+        unique_id: bolletta_vista_totale_consumi_bimestre
+        unit_of_measurement: "kWh"
+        icon: mdi:flash
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.totale_consumi_bimestrale') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'totale_consumi_bimestrale') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista subtotale quota consumi
+        unique_id: bolletta_vista_subtotale_quota_consumi
+        unit_of_measurement: "€"
+        icon: mdi:cash-multiple
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.subtotale_quota_consumi') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'subtotale_quota_consumi') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista quota vendita energia
+        unique_id: bolletta_vista_quota_vendita_energia
+        unit_of_measurement: "€"
+        icon: mdi:currency-eur
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.quota_vendita_energia') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'quota_vendita_energia') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista quota spesa rete e oneri
+        unique_id: bolletta_vista_quota_spesa_rete_e_oneri
+        unit_of_measurement: "€"
+        icon: mdi:transmission-tower-import
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.quota_spesa_rete_e_oneri') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'quota_spesa_rete_e_oneri') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista totale costi fissi
+        unique_id: bolletta_vista_totale_costi_fissi
+        unit_of_measurement: "€"
+        icon: mdi:receipt-text-outline
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.totale_costi_fissi_bolletta') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'totale_costi_fissi_bolletta') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista quota fissa bimestrale
+        unique_id: bolletta_vista_quota_fissa_bimestrale
+        unit_of_measurement: "€"
+        icon: mdi:counter
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.quota_fissa_bimestrale') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'quota_fissa_bimestrale') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista quota potenza 6kw bimestrale
+        unique_id: bolletta_vista_quota_potenza_6kw_bimestrale
+        unit_of_measurement: "€"
+        icon: mdi:power-plug
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.quota_potenza_6kw_bimestrale') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'quota_potenza_6kw_bimestrale') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista imponibile iva
+        unique_id: bolletta_vista_imponibile_iva
+        unit_of_measurement: "€"
+        icon: mdi:cash-remove
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.imponibile_iva_bolletta') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'imponibile_iva_bolletta') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista totale imposte e accise
+        unique_id: bolletta_vista_totale_imposte_e_accise
+        unit_of_measurement: "€"
+        icon: mdi:cash-register
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.totale_imposte_e_accise') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'totale_imposte_e_accise') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista iva
+        unique_id: bolletta_vista_iva
+        unit_of_measurement: "€"
+        icon: mdi:currency-eur-off
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.iva_bolletta') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'iva_bolletta') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista accise
+        unique_id: bolletta_vista_accise
+        unit_of_measurement: "€"
+        icon: mdi:liquid-spot
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.accise_bimestrali') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'accise_bimestrali') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista canone rai
+        unique_id: bolletta_vista_canone_rai
+        unit_of_measurement: "€"
+        icon: mdi:television-classic
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.canone_rai_bimestrale') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'canone_rai_bimestrale') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: Bolletta vista totale bolletta
+        unique_id: bolletta_vista_totale_bolletta
+        unit_of_measurement: "€"
+        icon: mdi:cash-check
+        state: >
+          {% set p = states('input_select.bolletta_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_corrente') %}
+            {{ states('sensor.totale_bolletta_stimata') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_snapshot_selezionato', 'totale') | float(states('sensor.bollette_snapshot_selezionato') | float(0)) | round(2) }}
+          {% endif %}
+          
+      - name: "Bolletta Gas Vista Consumi"
+        unique_id: bolletta_gas_vista_consumi
+        unit_of_measurement: "m³"
+        device_class: gas
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.gas_consumo_bimestrale_stimato') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'totale_consumi_bimestrale') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: "Bolletta Gas Vista Vendita"
+        unique_id: bolletta_gas_vista_vendita
+        unit_of_measurement: "€"
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.bolletta_gas_quota_vendita') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'quota_vendita_gas') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: "Bolletta Gas Vista Rete Oneri"
+        unique_id: bolletta_gas_vista_rete_oneri
+        unit_of_measurement: "€"
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.bolletta_gas_rete_e_oneri') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'quota_spesa_rete_e_oneri') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: "Bolletta Gas Vista Subtotale Consumi"
+        unique_id: bolletta_gas_vista_subtotale_consumi
+        unit_of_measurement: "€"
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.bolletta_gas_subtotale_consumi') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'subtotale_quota_consumi') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: "Bolletta Gas Vista Costi Fissi"
+        unique_id: bolletta_gas_vista_costi_fissi
+        unit_of_measurement: "€"
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.bolletta_gas_costi_fissi') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'totale_costi_fissi_bolletta') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: "Bolletta Gas Vista Imponibile"
+        unique_id: bolletta_gas_vista_imponibile
+        unit_of_measurement: "€"
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.bolletta_gas_imponibile') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'imponibile_iva_bolletta') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: "Bolletta Gas Vista Accise"
+        unique_id: bolletta_gas_vista_accise
+        unit_of_measurement: "€"
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.bolletta_gas_accise') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'accise_bimestrali') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: "Bolletta Gas Vista IVA"
+        unique_id: bolletta_gas_vista_iva
+        unit_of_measurement: "€"
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.bolletta_gas_iva') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'iva_bolletta') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: "Bolletta Gas Vista Imposte IVA"
+        unique_id: bolletta_gas_vista_imposte_iva
+        unit_of_measurement: "€"
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.bolletta_gas_imposte_e_iva') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'totale_imposte_e_iva') | float(0) | round(2) }}
+          {% endif %}
+
+      - name: "Bolletta Gas Vista Totale"
+        unique_id: bolletta_gas_vista_totale
+        unit_of_measurement: "€"
+        state: >
+          {% set p = states('input_select.bolletta_gas_periodo_visualizzato') %}
+          {% if p == states('sensor.periodo_bolletta_gas_corrente') %}
+            {{ states('sensor.gas_previsione_bolletta_bimestrale') | float(0) | round(2) }}
+          {% else %}
+            {{ state_attr('sensor.bollette_gas_snapshot_selezionato', 'totale') | float(0) | round(2) }}
+          {% endif %}
+          
+      - name: "Periodo Bolletta Gas Corrente"
+        unique_id: periodo_bolletta_gas_corrente
+        state: >
+          {% set m = now().month %}
+          {% set y = now().year %}
+          {% set label = 'GENNAIO-FEBBRAIO' if m in [1,2] else 'MARZO-APRILE' if m in [3,4] else 'MAGGIO-GIUGNO' if m in [5,6] else 'LUGLIO-AGOSTO' if m in [7,8] else 'SETTEMBRE-OTTOBRE' if m in [9,10] else 'NOVEMBRE-DICEMBRE' %}
+          {{ label }} {{ y }}
+
+  - triggers:
+      - trigger: homeassistant
+        event: start
+
+      - trigger: state
+        entity_id: sensor.cantina_vino_inventory
+
+      - trigger: time_pattern
+        minutes: "/5"
+
+      - trigger: event
+        event_type: simple_inventory_item_added
+
+      - trigger: event
+        event_type: simple_inventory_item_removed
+
+      - trigger: event
+        event_type: simple_inventory_item_quantity_changed
+
+      - trigger: event
+        event_type: simple_inventory_item_depleted
+
+      - trigger: event
+        event_type: simple_inventory_item_restocked
+
+    actions:
+      - action: simple_inventory.get_items
+        data:
+          inventory_id: "01KNVAYMFTX1YJQJ1XZP68KTQ9"
+        response_variable: vino_inventory
+
+    sensor:
+      - name: "Cantina Vino Items Cache"
+        unique_id: cantina_vino_items_cache
+        icon: mdi:bottle-wine
+        unit_of_measurement: "items"
+        state: >
+          {% set inv_items = vino_inventory['items'] if vino_inventory is defined and 'items' in vino_inventory else [] %}
+          {{ inv_items | length }}
+        attributes:
+          inventory_id: "01KNVAYMFTX1YJQJ1XZP68KTQ9"
+          last_refresh: "{{ now().isoformat() }}"
+          total_quantity: >
+            {% set inv_items = vino_inventory['items'] if vino_inventory is defined and 'items' in vino_inventory else [] %}
+            {% set ns = namespace(total=0) %}
+            {% for item in inv_items %}
+              {% set ns.total = ns.total + (item.quantity | float(0)) %}
+            {% endfor %}
+            {{ ns.total }}
+          items: "{{ vino_inventory['items'] if vino_inventory is defined and 'items' in vino_inventory else [] }}"
+
+      - name: "Cantina Vino Bianchi"
+        unique_id: cantina_vino_bianchi
+        icon: mdi:glass-wine
+        state: >
+          {% set inv_items = vino_inventory['items'] if vino_inventory is defined and 'items' in vino_inventory else [] %}
+          {% set ns = namespace(total=0) %}
+          {% for item in inv_items %}
+            {% set qty = item.quantity | float(0) %}
+            {% if qty > 0 %}
+              {% set cats = item.categories if item.categories is defined and item.categories else ([item.category] if item.category is defined and item.category else []) %}
+              {% set cat_text = (cats | join(' ')) | lower %}
+              {% set is_bollicine =
+                'bollicine' in cat_text or 'champagne' in cat_text or 'spumante' in cat_text or
+                'prosecco' in cat_text or 'franciacorta' in cat_text or 'cava' in cat_text or
+                'cremant' in cat_text or 'metodo classico' in cat_text
+              %}
+              {% set is_bianchi =
+                ('bianco' in cat_text or 'bianchi' in cat_text) and not is_bollicine
+              %}
+              {% if is_bianchi %}
+                {% set ns.total = ns.total + qty %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.total | round(0) | int }}
+
+      - name: "Cantina Vino Rossi"
+        unique_id: cantina_vino_rossi
+        icon: mdi:glass-wine
+        state: >
+          {% set inv_items = vino_inventory['items'] if vino_inventory is defined and 'items' in vino_inventory else [] %}
+          {% set ns = namespace(total=0) %}
+          {% for item in inv_items %}
+            {% set qty = item.quantity | float(0) %}
+            {% if qty > 0 %}
+              {% set cats = item.categories if item.categories is defined and item.categories else ([item.category] if item.category is defined and item.category else []) %}
+              {% set cat_text = (cats | join(' ')) | lower %}
+              {% set is_bollicine =
+                'bollicine' in cat_text or 'champagne' in cat_text or 'spumante' in cat_text or
+                'prosecco' in cat_text or 'franciacorta' in cat_text or 'cava' in cat_text or
+                'cremant' in cat_text or 'metodo classico' in cat_text
+              %}
+              {% set is_rossi =
+                ('rosso' in cat_text or 'rossi' in cat_text) and not is_bollicine
+              %}
+              {% if is_rossi %}
+                {% set ns.total = ns.total + qty %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.total | round(0) | int }}
+
+      - name: "Cantina Vino Bollicine"
+        unique_id: cantina_vino_bollicine
+        icon: mdi:bottle-wine
+        state: >
+          {% set inv_items = vino_inventory['items'] if vino_inventory is defined and 'items' in vino_inventory else [] %}
+          {% set ns = namespace(total=0) %}
+          {% for item in inv_items %}
+            {% set qty = item.quantity | float(0) %}
+            {% if qty > 0 %}
+              {% set cats = item.categories if item.categories is defined and item.categories else ([item.category] if item.category is defined and item.category else []) %}
+              {% set cat_text = (cats | join(' ')) | lower %}
+              {% set is_bollicine =
+                'bollicine' in cat_text or 'champagne' in cat_text or 'spumante' in cat_text or
+                'prosecco' in cat_text or 'franciacorta' in cat_text or 'cava' in cat_text or
+                'cremant' in cat_text or 'metodo classico' in cat_text
+              %}
+              {% if is_bollicine %}
+                {% set ns.total = ns.total + qty %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.total | round(0) | int }}
+
+  - triggers:
+      - trigger: homeassistant
+        event: start
+
+      - trigger: state
+        entity_id: sensor.cantina_birre_inventory
+
+      - trigger: time_pattern
+        minutes: "/5"
+
+      - trigger: event
+        event_type: simple_inventory_item_added
+
+      - trigger: event
+        event_type: simple_inventory_item_removed
+
+      - trigger: event
+        event_type: simple_inventory_item_quantity_changed
+
+      - trigger: event
+        event_type: simple_inventory_item_depleted
+
+      - trigger: event
+        event_type: simple_inventory_item_restocked
+
+    actions:
+      - action: simple_inventory.get_items
+        data:
+          inventory_id: "{{ state_attr('sensor.cantina_birre_inventory', 'inventory_id') }}"
+        response_variable: birre_inventory
+
+    sensor:
+      - name: "Cantina Birre Items Cache"
+        unique_id: cantina_birre_items_cache
+        icon: mdi:beer
+        unit_of_measurement: "items"
+        state: >
+          {% set inv_items = birre_inventory['items'] if birre_inventory is defined and 'items' in birre_inventory else [] %}
+          {{ inv_items | length }}
+        attributes:
+          inventory_id: "{{ state_attr('sensor.cantina_birre_inventory', 'inventory_id') }}"
+          last_refresh: "{{ now().isoformat() }}"
+          total_quantity: >
+            {% set inv_items = birre_inventory['items'] if birre_inventory is defined and 'items' in birre_inventory else [] %}
+            {% set ns = namespace(total=0) %}
+            {% for item in inv_items %}
+              {% set ns.total = ns.total + (item.quantity | float(0)) %}
+            {% endfor %}
+            {{ ns.total }}
+          items: "{{ birre_inventory['items'] if birre_inventory is defined and 'items' in birre_inventory else [] }}"
+
+      - name: "Cantina Birre Rosse"
+        unique_id: cantina_birre_rosse
+        icon: mdi:glass-mug-variant
+        state: >
+          {% set inv_items = birre_inventory['items'] if birre_inventory is defined and 'items' in birre_inventory else [] %}
+          {% set ns = namespace(total=0) %}
+          {% for item in inv_items %}
+            {% set qty = item.quantity | float(0) %}
+            {% if qty > 0 %}
+              {% set cats = item.categories if item.categories is defined and item.categories else ([item.category] if item.category is defined and item.category else []) %}
+              {% set cat_text = (cats | join(' ')) | lower %}
+              {% set is_rosse =
+                'rossa' in cat_text or 'rosse' in cat_text or
+                'ambrata' in cat_text or 'ambrate' in cat_text or 'ambra' in cat_text or 'amber' in cat_text or
+                'red ale' in cat_text or 'irish red' in cat_text or 'red lager' in cat_text or
+                'brown ale' in cat_text or
+                'scura' in cat_text or 'scure' in cat_text or
+                'porter' in cat_text or 'stout' in cat_text or
+                'dunkel' in cat_text or 'dark lager' in cat_text or 'dark ale' in cat_text or
+                'vienna' in cat_text or 'vienna lager' in cat_text or
+                'rauchbier' in cat_text or 'bock' in cat_text
+              %}
+              {% if is_rosse %}
+                {% set ns.total = ns.total + qty %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.total | round(0) | int }}
+
+      - name: "Cantina Birre Bionde"
+        unique_id: cantina_birre_bionde
+        icon: mdi:glass-mug
+        state: >
+          {% set inv_items = birre_inventory['items'] if birre_inventory is defined and 'items' in birre_inventory else [] %}
+          {% set ns = namespace(total=0) %}
+          {% for item in inv_items %}
+            {% set qty = item.quantity | float(0) %}
+            {% if qty > 0 %}
+              {% set cats = item.categories if item.categories is defined and item.categories else ([item.category] if item.category is defined and item.category else []) %}
+              {% set cat_text = (cats | join(' ')) | lower %}
+              {% set is_rosse =
+                'rossa' in cat_text or 'rosse' in cat_text or
+                'ambrata' in cat_text or 'ambrate' in cat_text or 'ambra' in cat_text or 'amber' in cat_text or
+                'red ale' in cat_text or 'irish red' in cat_text or 'red lager' in cat_text or
+                'brown ale' in cat_text or
+                'scura' in cat_text or 'scure' in cat_text or
+                'porter' in cat_text or 'stout' in cat_text or
+                'dunkel' in cat_text or 'dark lager' in cat_text or 'dark ale' in cat_text or
+                'vienna' in cat_text or 'vienna lager' in cat_text or
+                'rauchbier' in cat_text or 'bock' in cat_text
+              %}
+              {% set is_speciali =
+                'tripel' in cat_text or 'dubbel' in cat_text or 'quadrupel' in cat_text or
+                'abbazia' in cat_text or 'trappista' in cat_text or 'trappist' in cat_text or
+                'saison' in cat_text or
+                'belgian ale' in cat_text or 'belgian strong ale' in cat_text or
+                'strong ale' in cat_text or 'barley wine' in cat_text or
+                'lambic' in cat_text or 'gueuze' in cat_text or 'kriek' in cat_text or 'gose' in cat_text or
+                'fruit beer' in cat_text or 'fruited' in cat_text
+              %}
+              {% set is_bionde =
+                (
+                  'bionda' in cat_text or 'bionde' in cat_text or
+                  'lager' in cat_text or
+                  'pils' in cat_text or 'pilsner' in cat_text or
+                  'ipa' in cat_text or 'session ipa' in cat_text or 'double ipa' in cat_text or 'imperial ipa' in cat_text or 'neipa' in cat_text or
+                  'apa' in cat_text or 'pale ale' in cat_text or
+                  'weiss' in cat_text or 'weizen' in cat_text or
+                  'helles' in cat_text or
+                  'golden ale' in cat_text or 'blonde ale' in cat_text or
+                  'kolsch' in cat_text or 'kölsch' in cat_text or
+                  'blanche' in cat_text or 'witbier' in cat_text
+                ) and not is_rosse and not is_speciali
+              %}
+              {% if is_bionde %}
+                {% set ns.total = ns.total + qty %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.total | round(0) | int }}
+
+      - name: "Cantina Birre Speciali"
+        unique_id: cantina_birre_speciali
+        icon: mdi:star-circle-outline
+        state: >
+          {% set inv_items = birre_inventory['items'] if birre_inventory is defined and 'items' in birre_inventory else [] %}
+          {% set ns = namespace(total=0) %}
+          {% for item in inv_items %}
+            {% set qty = item.quantity | float(0) %}
+            {% if qty > 0 %}
+              {% set cats = item.categories if item.categories is defined and item.categories else ([item.category] if item.category is defined and item.category else []) %}
+              {% set cat_text = (cats | join(' ')) | lower %}
+              {% set is_speciali =
+                'tripel' in cat_text or 'dubbel' in cat_text or 'quadrupel' in cat_text or
+                'abbazia' in cat_text or 'trappista' in cat_text or 'trappist' in cat_text or
+                'saison' in cat_text or
+                'belgian ale' in cat_text or 'belgian strong ale' in cat_text or
+                'strong ale' in cat_text or 'barley wine' in cat_text or
+                'lambic' in cat_text or 'gueuze' in cat_text or 'kriek' in cat_text or 'gose' in cat_text or
+                'fruit beer' in cat_text or 'fruited' in cat_text
+              %}
+              {% if is_speciali %}
+                {% set ns.total = ns.total + qty %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.total | round(0) | int }}
+
+  - triggers:
+      - trigger: homeassistant
+        event: start
+
+      - trigger: state
+        entity_id: sensor.liquori_inventory
+
+      - trigger: time_pattern
+        minutes: "/5"
+
+      - trigger: event
+        event_type: simple_inventory_item_added
+
+      - trigger: event
+        event_type: simple_inventory_item_removed
+
+      - trigger: event
+        event_type: simple_inventory_item_quantity_changed
+
+      - trigger: event
+        event_type: simple_inventory_item_depleted
+
+      - trigger: event
+        event_type: simple_inventory_item_restocked
+
+    actions:
+      - action: simple_inventory.get_items
+        data:
+          inventory_id: "{{ state_attr('sensor.liquori_inventory', 'inventory_id') }}"
+        response_variable: liquori_inventory
+
+    sensor:
+      - name: "Cantina Liquori Items Cache"
+        unique_id: cantina_liquori_items_cache
+        icon: mdi:bottle-tonic
+        unit_of_measurement: "items"
+        state: >
+          {% set inv_items = liquori_inventory['items'] if liquori_inventory is defined and 'items' in liquori_inventory else [] %}
+          {{ inv_items | length }}
+        attributes:
+          inventory_id: "{{ state_attr('sensor.liquori_inventory', 'inventory_id') }}"
+          last_refresh: "{{ now().isoformat() }}"
+          total_quantity: >
+            {% set inv_items = liquori_inventory['items'] if liquori_inventory is defined and 'items' in liquori_inventory else [] %}
+            {% set ns = namespace(total=0) %}
+            {% for item in inv_items %}
+              {% set ns.total = ns.total + (item.quantity | float(0)) %}
+            {% endfor %}
+            {{ ns.total }}
+          items: "{{ liquori_inventory['items'] if liquori_inventory is defined and 'items' in liquori_inventory else [] }}"
+
+      - name: "Cantina Liquori Superalcolici"
+        unique_id: cantina_liquori_superalcolici
+        icon: mdi:glass-tulip
+        state: >
+          {% set inv_items = liquori_inventory['items'] if liquori_inventory is defined and 'items' in liquori_inventory else [] %}
+          {% set ns = namespace(total=0) %}
+          {% for item in inv_items %}
+            {% set qty = item.quantity | float(0) %}
+            {% if qty > 0 %}
+              {% set cats = item.categories if item.categories is defined and item.categories else ([item.category] if item.category is defined and item.category else []) %}
+              {% set cat_text = (cats | join(' ')) | lower %}
+              {% set is_super =
+                'whisky' in cat_text or 'whiskey' in cat_text or 'bourbon' in cat_text or
+                'scotch' in cat_text or 'rye' in cat_text or 'tequila' in cat_text or
+                'mezcal' in cat_text or 'rum' in cat_text or 'rhum' in cat_text or
+                'cognac' in cat_text or 'brandy' in cat_text or 'armagnac' in cat_text or
+                'calvados' in cat_text or 'grappa' in cat_text or 'vodka' in cat_text or
+                'amaro' in cat_text
+              %}
+              {% if is_super %}
+                {% set ns.total = ns.total + qty %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.total | round(0) | int }}
+
+      - name: "Cantina Liquori Alcolici Dolci"
+        unique_id: cantina_liquori_alcolici_dolci
+        icon: mdi:candy
+        state: >
+          {% set inv_items = liquori_inventory['items'] if liquori_inventory is defined and 'items' in liquori_inventory else [] %}
+          {% set ns = namespace(total=0) %}
+          {% for item in inv_items %}
+            {% set qty = item.quantity | float(0) %}
+            {% if qty > 0 %}
+              {% set cats = item.categories if item.categories is defined and item.categories else ([item.category] if item.category is defined and item.category else []) %}
+              {% set cat_text = (cats | join(' ')) | lower %}
+              {% set is_dolci =
+                'limoncello' in cat_text or 'meloncello' in cat_text or
+                'cioccolato' in cat_text or 'liquirizia' in cat_text or
+                'sambuca' in cat_text or 'sanbuca' in cat_text or
+                'baileys' in cat_text or 'bayleis' in cat_text or
+                'irish cream' in cat_text or 'cream' in cat_text or 'crema' in cat_text or
+                'nocino' in cat_text or 'amaretto' in cat_text or 'mirto' in cat_text or
+                'pistacchio' in cat_text or 'fragola' in cat_text or 'agrumello' in cat_text or
+                'caffe' in cat_text or 'caffè' in cat_text or
+                'sherry' in cat_text or 'cherry' in cat_text or
+                'liquore alle nocciole' in cat_text or 'nocciola' in cat_text or 'nocciole' in cat_text or
+                'vino liquoroso' in cat_text or 'liquoroso' in cat_text or 'liquorosi' in cat_text or 'fortificato' in cat_text
+              %}
+              {% if is_dolci %}
+                {% set ns.total = ns.total + qty %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.total | round(0) | int }}
+
+      - name: "Cantina Liquori Alcolici da Cocktail"
+        unique_id: cantina_liquori_alcolici_da_cocktail
+        icon: mdi:glass-cocktail
+        state: >
+          {% set inv_items = liquori_inventory['items'] if liquori_inventory is defined and 'items' in liquori_inventory else [] %}
+          {% set ns = namespace(total=0) %}
+          {% for item in inv_items %}
+            {% set qty = item.quantity | float(0) %}
+            {% if qty > 0 %}
+              {% set cats = item.categories if item.categories is defined and item.categories else ([item.category] if item.category is defined and item.category else []) %}
+              {% set cat_text = (cats | join(' ')) | lower %}
+              {% set is_cocktail =
+                'gin' in cat_text or 'campari' in cat_text or 'aperol' in cat_text or
+                'vermouth' in cat_text or 'martini' in cat_text or
+                'cointreau' in cat_text or 'triple sec' in cat_text or
+                'curaçao' in cat_text or 'curacao' in cat_text or
+                'bitter' in cat_text or 'aperitivo' in cat_text
+              %}
+              {% if is_cocktail %}
+                {% set ns.total = ns.total + qty %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.total | round(0) | int }}
+          
+recorder:
+  purge_keep_days: 10
+  auto_purge: true
+  commit_interval: 30
+  exclude:
+    entities:
+      - sensor.napoli_matches_full
+      - sensor.serie_a_matches_full
+      - sensor.classifica_serie_a
