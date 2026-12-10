@@ -4,6 +4,7 @@ PLATFORMS = ["sensor"]
 SUPPLIES = {"electricity": "Energia elettrica", "gas": "Gas"}
 METRICS = {
     "electricity": {
+        "period_label": ("Periodo visualizzato", None),
         "consumption": ("Consumi", "kWh"),
         "consumption_cost": ("Subtotale consumi", "€"),
         "supply_cost": ("Vendita energia", "€"),
@@ -19,6 +20,7 @@ METRICS = {
         "bill_total": ("Totale bolletta", "€"),
     },
     "gas": {
+        "period_label": ("Periodo visualizzato", None),
         "consumption": ("Consumi", "m³"),
         "consumption_cost": ("Subtotale consumi", "€"),
         "supply_cost": ("Vendita gas", "€"),
@@ -36,6 +38,7 @@ METRICS = {
 # any binding with a fixed value or formula in the integration options.
 LEGACY_ENTITY_DEFAULTS = {
     "electricity": {
+        "period_label": "sensor.bolletta_vista_periodo",
         "consumption": "sensor.bolletta_vista_totale_consumi_bimestre",
         "consumption_cost": "sensor.bolletta_vista_subtotale_quota_consumi",
         "supply_cost": "sensor.bolletta_vista_quota_vendita_energia",
@@ -51,6 +54,7 @@ LEGACY_ENTITY_DEFAULTS = {
         "bill_total": "sensor.bolletta_vista_totale_bolletta",
     },
     "gas": {
+        "period_label": "input_select.bolletta_gas_periodo_visualizzato",
         "consumption": "sensor.bolletta_gas_vista_consumi",
         "consumption_cost": "sensor.bolletta_gas_vista_subtotale_consumi",
         "supply_cost": "sensor.bolletta_gas_vista_vendita",
