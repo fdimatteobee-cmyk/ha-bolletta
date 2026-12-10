@@ -1,0 +1,14 @@
+alias: Bollette - aggiorna snapshot selezionato
+description: Aggiorna subito il sensore SQL quando cambia il periodo visualizzato.
+triggers:
+  - trigger: state
+    entity_id:
+      - input_select.bolletta_periodo_visualizzato
+conditions: []
+actions:
+  - delay:
+      seconds: 1
+  - action: homeassistant.update_entity
+    target:
+      entity_id: sensor.bollette_snapshot_selezionato
+mode: restart
