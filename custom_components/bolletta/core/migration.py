@@ -46,8 +46,12 @@ def import_legacy_database(database_path: str | Path, supply: str,
         if table_exists is None:
             return 0
         columns = {row["name"] for row in source.execute(f'PRAGMA table_info("{table}")')}
-        if not _REQUIRED.issubset(columns):
-            return 0
+        missing = sorted(_REQUIRED - columns)
+        if missing:
+            raise ValueError(
+                f"Legacy {supply} table {table!r} is missing required columns: "
+                + ", ".join(missing)
+            )
         selected = sorted(known_fields.intersection(columns))
         metadata = ["period_key", "period_label", "captured_at", "source", "note", "period_start", "period_end", "period_order"]
         selected_sql = ", ".join(f'"{name}"' for name in metadata + selected if name in columns)
