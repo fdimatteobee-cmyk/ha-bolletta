@@ -42,6 +42,12 @@ class FormulaTests(unittest.TestCase):
                 with self.assertRaises(FormulaError):
                     evaluate_formula(expression, {})
 
+    def test_rejects_complex_and_unrepresentable_formula_results(self):
+        for expression in ("(-1) ** 0.5", "10 ** 400"):
+            with self.subTest(expression=expression):
+                with self.assertRaises(FormulaError):
+                    evaluate_formula(expression, {})
+
 
 class InputTests(unittest.TestCase):
     def test_fixed_override(self):
