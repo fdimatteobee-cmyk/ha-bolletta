@@ -16,7 +16,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 - Editor visuale separato per ciascuna card per scegliere il periodo iniziale.
 - Registrazione delle quattro risorse statiche frontend e moduli JS generati deterministicamente dai due YAML originali.
 - Sorgenti originali di entrambe le card e quattro automazioni conservati in `legacy/`.
-- 32 test unitari Python e test Node per navigazione, selezione periodo e dati delle due card. I test di migrazione coprono anche import atomico, upsert dei periodi e immutabilità byte-per-byte del database sorgente.
+- 33 test unitari Python e test Node per navigazione, selezione periodo e dati delle due card. I test di migrazione coprono anche import atomico, upsert dei periodi e immutabilità byte-per-byte del database sorgente.
 - CI configurata su Python 3.12/3.13, con controlli di build, sintassi JavaScript, test frontend e compilazione Python.
 - Validazione ufficiale Home Assistant `hassfest` superata; la validazione HACS è stata aggiunta ma richiede ancora metadati GitHub completi (descrizione, topic e licenza riconosciuta).
 
@@ -25,7 +25,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 - Entrambi i wrapper non sono ancora verificati in un'istanza Home Assistant reale; mancano confronto screenshot e test end-to-end.
 - Le quattro automazioni legacy sono archiviate come riferimento; la nuova integrazione ne sostituisce le funzioni principali, quindi non vanno attivate insieme senza una migrazione controllata.
 - Le formule tariffarie di calcolo non sono definite nel configuration.yaml disponibile: sono richiamati sensori di calcolo esterni. Non vengono inventate.
-- L'importatore legacy è stato testato con fixture sintetiche: import elettricità/gas, schema incompatibile segnalato esplicitamente, rollback atomico su periodo non valido, upsert ripetuto e confronto SHA-256 del file sorgente prima/dopo. Non è ancora stato verificato con copie reali dei database dell'utente.
+- L'importatore legacy è stato testato con fixture sintetiche: import elettricità/gas, schema incompatibile o privo del totale bolletta segnalato esplicitamente, rollback atomico su periodo non valido, upsert ripetuto e confronto SHA-256 del file sorgente prima/dopo. Non è ancora stato verificato con copie reali dei database dell'utente.
 - Mancano test end-to-end con Home Assistant avviato, test config-flow completi e validazione del percorso di rollback.
 
 ## Migrazione e sicurezza dei dati
