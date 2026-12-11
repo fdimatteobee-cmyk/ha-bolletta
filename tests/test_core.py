@@ -234,6 +234,72 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(record["values"]["period_end"], "2026-10-31")
 
 
+    def test_legacy_import_is_atomic_and_leaves_source_bytes_unchanged(self):
+        import hashlib
+        import sqlite3
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            legacy = root / "legacy database.sqlite"
+            with closing(sqlite3.connect(legacy)) as conn, conn:
+                conn.execute("""
+                    CREATE TABLE bollette_gas_storico (
+                        period_key TEXT PRIMARY KEY, period_label TEXT NOT NULL,
+                        period_order INTEGER, captured_at TEXT, source TEXT,
+                        totale_consumi_bimestrale REAL, totale_bolletta_stimata REAL
+                    )
+                """)
+                conn.executemany(
+                    "INSERT INTO bollette_gas_storico VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        ("2026-09", "SETTEMBRE-OTTOBRE 2026", 202609,
+                         "2026-10-31T23:55:00", "legacy", 6.0, 48.8),
+                        ("2026-10", "PERIODO NON CANONICO", 202610,
+                         "2026-12-01T00:00:00", "legacy", 7.0, 50.0),
+                    ],
+                )
+
+            original_digest = hashlib.sha256(legacy.read_bytes()).hexdigest()
+            store = SnapshotStore(root / "new" / "history.db")
+
+            with self.assertRaises(ValueError):
+                import_legacy_database(legacy, "gas", store)
+
+            self.assertEqual(store.list("gas"), [])
+            self.assertEqual(
+                hashlib.sha256(legacy.read_bytes()).hexdigest(),
+                original_digest,
+            )
+
+    def test_legacy_import_upserts_duplicate_periods_without_duplicate_rows(self):
+        import sqlite3
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            legacy = root / "bollette.db"
+            with closing(sqlite3.connect(legacy)) as conn, conn:
+                conn.execute("""
+                    CREATE TABLE bollette_storico (
+                        period_key TEXT PRIMARY KEY, period_label TEXT NOT NULL,
+                        period_order INTEGER, captured_at TEXT, source TEXT,
+                        totale_bolletta_stimata REAL
+                    )
+                """)
+                conn.execute("""
+                    INSERT INTO bollette_storico VALUES
+                    ('2026-11', 'NOVEMBRE-DICEMBRE 2026', 202611,
+                     '2026-12-31T23:55:00', 'legacy', 120.5)
+                """)
+            store = SnapshotStore(root / "history.db")
+
+            self.assertEqual(import_legacy_database(legacy, "electricity", store), 1)
+            self.assertEqual(import_legacy_database(legacy, "electricity", store), 1)
+            records = store.list("electricity")
+
+            self.assertEqual(len(records), 1)
+            self.assertEqual(records[0]["values"]["totale_bolletta_stimata"], 120.5)
+
+
 class MetricContractTests(unittest.TestCase):
     def test_every_metric_has_a_legacy_entity_binding(self):
         for supply, metrics in METRICS.items():
