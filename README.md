@@ -38,6 +38,8 @@ The original electricity and gas cards and four original automations are archive
 
 Do not install this development branch in a live Home Assistant instance yet.
 
+See [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) for the exact technical and repository-metadata blockers before a release.
+
 ## Frontend build and cards
 
 The preserved YAML files in `legacy/` are the canonical sources. Install `requirements-build.txt` and run `python scripts/build_frontend.py` to generate both deterministic JavaScript configuration modules. See [`docs/FRONTEND_BUILD.md`](docs/FRONTEND_BUILD.md).
