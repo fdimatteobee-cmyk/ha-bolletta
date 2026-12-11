@@ -232,17 +232,23 @@ class StorageTests(unittest.TestCase):
 
 
     def test_imports_legacy_gas_database(self):
+        import sqlite3
+
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             legacy = root / "bollette_gas.db"
-            with closing(__import__("sqlite3").connect(legacy)) as conn, conn:
+            with closing(sqlite3.connect(legacy)) as conn, conn:
                 conn.execute("""
                     CREATE TABLE bollette_gas_storico (
                         period_key TEXT PRIMARY KEY, period_label TEXT,
                         period_order INTEGER, captured_at TEXT, source TEXT,
                         period_start TEXT, period_end TEXT,
-                        totale_consumi_bimestrale REAL, quota_vendita_gas REAL,
+                        totale_consumi_bimestrale REAL, subtotale_quota_consumi REAL,
+                        quota_vendita_gas REAL, quota_spesa_rete_e_oneri REAL,
+                        totale_costi_fissi_bolletta REAL,
                         quota_fissa_commercializzazione REAL, quota_fissa_rete_oneri REAL,
+                        imponibile_iva_bolletta REAL, totale_imposte_e_iva REAL,
+                        iva_bolletta REAL, accise_bimestrali REAL,
                         totale_bolletta_stimata REAL, note TEXT
                     )
                 """)
@@ -250,19 +256,41 @@ class StorageTests(unittest.TestCase):
                     INSERT INTO bollette_gas_storico VALUES
                     ('2026-09', 'SETTEMBRE-OTTOBRE 2026', 202609,
                      '2026-10-31T23:55:00', 'import', '2026-09-01', '2026-10-31',
-                     6, 2.84, 24.00, 12.10, 48.80, 'Import reale')
+                     6, 3.94, 2.84, 1.10, 36.10, 24.00, 12.10,
+                     40.43, 8.76, 8.37, 0.39, 48.80, 'Import reale')
                 """)
             store = SnapshotStore(root / "history.db")
             imported = import_legacy_database(legacy, "gas", store)
             self.assertEqual(imported, 1)
             record = store.get("gas", "2026-09")
             self.assertEqual(record["values"]["quota_vendita_gas"], 2.84)
+            self.assertEqual(record["values"]["subtotale_quota_consumi"], 3.94)
+            self.assertEqual(record["values"]["quota_spesa_rete_e_oneri"], 1.10)
+            self.assertEqual(record["values"]["totale_costi_fissi_bolletta"], 36.10)
             self.assertEqual(record["values"]["quota_fissa_commercializzazione"], 24.00)
             self.assertEqual(record["values"]["quota_fissa_rete_oneri"], 12.10)
+            self.assertEqual(record["values"]["imponibile_iva_bolletta"], 40.43)
+            self.assertEqual(record["values"]["totale_imposte_e_iva"], 8.76)
+            self.assertEqual(record["values"]["iva_bolletta"], 8.37)
+            self.assertEqual(record["values"]["accise_bimestrali"], 0.39)
+            self.assertEqual(record["values"]["totale_bolletta_stimata"], 48.80)
             self.assertEqual(record["values"]["note"], "Import reale")
             self.assertEqual(record["values"]["period_order"], 202609)
             self.assertEqual(record["values"]["period_start"], "2026-09-01")
             self.assertEqual(record["values"]["period_end"], "2026-10-31")
+
+            normalized = normalize_history_records([record])[0]["values"]
+            expected = {
+                "consumption": 6, "consumption_cost": 3.94,
+                "supply_cost": 2.84, "network_cost": 1.10,
+                "fixed_costs": 36.10, "fixed_fee": 24.00,
+                "network_fixed_fee": 12.10, "taxable_amount": 40.43,
+                "taxes_total": 8.76, "vat": 8.37, "excise": 0.39,
+                "bill_total": 48.80,
+            }
+            for metric, value in expected.items():
+                with self.subTest(metric=metric):
+                    self.assertEqual(normalized[metric], value)
 
 
     def test_legacy_import_is_atomic_and_leaves_source_bytes_unchanged(self):
