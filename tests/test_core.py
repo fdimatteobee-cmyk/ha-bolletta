@@ -197,7 +197,8 @@ class StorageTests(unittest.TestCase):
                 conn.execute("CREATE TABLE bollette_gas_storico (period_key TEXT, total REAL)")
                 conn.execute("INSERT INTO bollette_gas_storico VALUES ('2026-09', 10)")
             store = SnapshotStore(root / "history.db")
-            self.assertEqual(import_legacy_database(legacy, "gas", store), 0)
+            with self.assertRaisesRegex(ValueError, "missing required columns: period_label"):
+                import_legacy_database(legacy, "gas", store)
             self.assertEqual(store.list("gas"), [])
 
     def test_imports_legacy_gas_database(self):
