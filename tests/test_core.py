@@ -195,7 +195,7 @@ class StorageTests(unittest.TestCase):
             with closing(__import__("sqlite3").connect(legacy)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM bollette_storico").fetchone()[0], 1)
 
-    def test_legacy_import_ignores_incomplete_schema(self):
+    def test_legacy_import_reports_incomplete_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             legacy = root / "legacy database.sqlite"
