@@ -27,6 +27,7 @@ The original electricity and gas cards and four original automations are archive
 - Initial gas Lovelace wrapper with the original gas `custom:button-card` rendering, gas-specific synthetic states, historical navigation and initial-period visual editor.
 - Static frontend resource serving and deterministic generated JS modules for both original cards.
 - 31 core tests plus Node-based frontend behavior tests; GitHub Actions on Python 3.12 and 3.13 checks Python compilation, both wrappers, generated card modules and navigation/data selection.
+- Official Home Assistant `hassfest` validation passes. HACS validation currently stops on repository-level GitHub metadata (description, topics and a license GitHub can identify); no license has been chosen or inferred.
 
 ## Not implemented or not yet verified
 
