@@ -207,6 +207,30 @@ class StorageTests(unittest.TestCase):
                 import_legacy_database(legacy, "gas", store)
             self.assertEqual(store.list("gas"), [])
 
+    def test_legacy_import_requires_bill_total_column(self):
+        import sqlite3
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            legacy = root / "legacy.sqlite"
+            with closing(sqlite3.connect(legacy)) as conn, conn:
+                conn.execute("""
+                    CREATE TABLE bollette_gas_storico (
+                        period_key TEXT, period_label TEXT, total REAL
+                    )
+                """)
+                conn.execute("""
+                    INSERT INTO bollette_gas_storico VALUES
+                    ('2026-09', 'SETTEMBRE-OTTOBRE 2026', 48.8)
+                """)
+            store = SnapshotStore(root / "history.db")
+
+            with self.assertRaisesRegex(ValueError, "totale_bolletta_stimata"):
+                import_legacy_database(legacy, "gas", store)
+
+            self.assertEqual(store.list("gas"), [])
+
+
     def test_imports_legacy_gas_database(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
