@@ -170,21 +170,33 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(store.list("gas"), [])
 
     def test_imports_legacy_database_read_only(self):
+        import sqlite3
+
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             legacy = root / "bollette.db"
-            with closing(__import__("sqlite3").connect(legacy)) as conn, conn:
+            with closing(sqlite3.connect(legacy)) as conn, conn:
                 conn.execute("""
                     CREATE TABLE bollette_storico (
                         period_key TEXT PRIMARY KEY, period_label TEXT,
                         period_order INTEGER, captured_at TEXT, source TEXT,
-                        totale_consumi_bimestrale REAL, totale_bolletta_stimata REAL
+                        period_start TEXT, period_end TEXT,
+                        totale_consumi_bimestrale REAL, subtotale_quota_consumi REAL,
+                        quota_vendita_energia REAL, quota_spesa_rete_e_oneri REAL,
+                        totale_costi_fissi_bolletta REAL, quota_fissa_bimestrale REAL,
+                        quota_potenza_6kw_bimestrale REAL, imponibile_iva_bolletta REAL,
+                        totale_imposte_e_accise REAL, iva_bolletta REAL,
+                        accise_bimestrali REAL, canone_rai_bimestrale REAL,
+                        totale_bolletta_stimata REAL, note TEXT
                     )
                 """)
                 conn.execute("""
                     INSERT INTO bollette_storico VALUES
                     ('2026-01', 'GENNAIO-FEBBRAIO 2026', 202601,
-                     '2026-02-28T23:55:00', 'import', 409.6, 169.14)
+                     '2026-02-28T23:55:00', 'import', '2026-01-01', '2026-02-28',
+                     409.60, 77.18, 58.74, 18.44, 51.77, 28.05, 23.72,
+                     128.95, 22.19, 12.89, 9.30, 18.00, 169.14,
+                     'Import manuale da energia acquistata')
                 """)
             store = SnapshotStore(root / "new" / "history.db")
             imported = import_legacy_database(legacy, "electricity", store)
@@ -192,8 +204,26 @@ class StorageTests(unittest.TestCase):
             record = store.get("electricity", "2026-01")
             self.assertEqual(record["values"]["totale_bolletta_stimata"], 169.14)
             self.assertEqual(record["source"], "import")
-            with closing(__import__("sqlite3").connect(legacy)) as conn, conn:
-                self.assertEqual(conn.execute("SELECT COUNT(*) FROM bollette_storico").fetchone()[0], 1)
+
+            normalized = normalize_history_records([record])[0]["values"]
+            expected = {
+                "consumption": 409.60, "consumption_cost": 77.18,
+                "supply_cost": 58.74, "network_cost": 18.44,
+                "fixed_costs": 51.77, "fixed_fee": 28.05,
+                "power_fee": 23.72, "taxable_amount": 128.95,
+                "taxes_total": 22.19, "vat": 12.89, "excise": 9.30,
+                "rai_fee": 18.00, "bill_total": 169.14,
+            }
+            for metric, value in expected.items():
+                with self.subTest(metric=metric):
+                    self.assertEqual(normalized[metric], value)
+
+            with closing(sqlite3.connect(legacy)) as conn, conn:
+                self.assertEqual(
+                    conn.execute("SELECT COUNT(*) FROM bollette_storico").fetchone()[0],
+                    1,
+                )
+
 
     def test_legacy_import_reports_incomplete_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
