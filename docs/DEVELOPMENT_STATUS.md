@@ -24,7 +24,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 - Entrambi i wrapper non sono ancora verificati in un'istanza Home Assistant reale; mancano confronto screenshot e test end-to-end.
 - Le quattro automazioni legacy sono archiviate come riferimento; la nuova integrazione ne sostituisce le funzioni principali, quindi non vanno attivate insieme senza una migrazione controllata.
 - Le formule tariffarie di calcolo non sono definite nel configuration.yaml disponibile: sono richiamati sensori di calcolo esterni. Non vengono inventate.
-- L'importatore legacy è stato testato con fixture sintetiche, non ancora con copie reali dei database dell'utente.
+- L'importatore legacy è stato testato con fixture sintetiche: import elettricità/gas, schema incompleto, rollback atomico su periodo non valido, upsert ripetuto e confronto SHA-256 del file sorgente prima/dopo. Non è ancora stato verificato con copie reali dei database dell'utente.
 - Mancano test end-to-end con Home Assistant avviato, test config-flow completi e validazione del percorso di rollback.
 
 ## Migrazione e sicurezza dei dati
