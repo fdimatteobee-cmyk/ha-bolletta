@@ -1,0 +1,33 @@
+name: Validate Home Assistant integration
+
+on:
+  push:
+    branches:
+      - main
+      - "chore/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    name: Home Assistant integration validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Run hassfest
+        uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: HACS integration validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate HACS integration
+        uses: hacs/action@main
+        with:
+          category: integration
+          comment: false

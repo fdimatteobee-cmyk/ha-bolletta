@@ -32,6 +32,8 @@ This document records the logical data points found in the supplied legacy card 
 | `network_cost` | `sensor.bolletta_gas_vista_rete_oneri` | € |
 | `consumption_cost` | `sensor.bolletta_gas_vista_subtotale_consumi` | € |
 | `fixed_costs` | `sensor.bolletta_gas_vista_costi_fissi` | € |
+| `fixed_fee` | `sensor.bolletta_gas_commercializzazione_fissa` | Quota fissa commercializzazione, € |
+| `network_fixed_fee` | `sensor.bolletta_gas_rete_fissa` | Quota fissa rete/oneri, € |
 | `taxable_amount` | `sensor.bolletta_gas_vista_imponibile` | € |
 | `excise` | `sensor.bolletta_gas_vista_accise` | € |
 | `vat` | `sensor.bolletta_gas_vista_iva` | € |
@@ -47,4 +49,4 @@ Each configurable numeric input in the future UI/editor will support:
 - `fixed`: use a user-entered numeric constant;
 - `formula`: evaluate a validated expression against named numeric inputs.
 
-The `core/inputs.py` and `core/formula.py` modules implement these generic primitives only. The HA selectors, persistence, dependency graph, formula catalog and actual tariff formulas remain to be implemented and verified.
+The `core/inputs.py` and `core/formula.py` modules implement the generic resolver and safe arithmetic evaluator. The Home Assistant options flow already exposes entity, fixed-value and formula selectors, and the SQLite store persists resolved snapshots. Formula variables are resolved in the declared metric order; a separate dependency-graph editor/catalog is not implemented. The original electricity and gas tariff formulas remain unavailable in the supplied configuration and must not be inferred.

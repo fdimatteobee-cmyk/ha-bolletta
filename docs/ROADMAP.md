@@ -1,49 +1,51 @@
-# Implementation roadmap
+# Roadmap di implementazione
 
-## Phase 0 — source freeze and domain primitives (current)
+## Phase 0 — sorgenti e primitive di dominio — completata
 
-- Preserve the supplied YAML card and configuration as immutable migration references.
-- Define stable internal data keys independent of legacy entity IDs.
-- Implement and test safe formula evaluation, source/fixed/formula input resolution, bimonthly periods and snapshot persistence.
+- Card elettricità, card gas, quattro automazioni e configurazione originale conservate come riferimenti.
+- Chiavi dati interne indipendenti dagli entity_id legacy.
+- Valutatore formule sicuro, risoluzione input entity/fixed/formula, periodi bimestrali e archivio snapshot SQLite.
+- Test unitari del core e CI Python 3.12/3.13.
 
-## Phase 1 — complete source recovery
+## Phase 1 — backend Home Assistant — prototipo implementato
 
-Required before reproducing calculations:
+- Config flow per una fornitura luce e una gas.
+- Options flow guidato per configurare ogni input numerico senza JSON manuale.
+- Sensori nativi e binding iniziali ai sensori di calcolo correnti esistenti.
+- Servizi snapshot manuale/import e lettura storico, con record selezionato esplicito, periodi disponibili, serie cronologica degli ultimi sei bimestri e valori live separati per il bimestre corrente.
+- Snapshot automatico a fine bimestre.
+- Importatore non distruttivo dai due database SQLite legacy.
+- Audit delle dipendenze delle card e helper/test per costruire la vista storico senza mescolare i periodi.
 
-- Original electricity and gas formula/template sensor definitions (likely in Home Assistant packages not included in the supplied configuration export).
-- `init_bollette_db.py`, `snapshot_bolletta.py`, `snapshot_bolletta_gas.py` and any related scripts.
-- Full current gas card YAML.
-- Exact four automations and current input_select definitions/options.
-- Representative sensor histories / source units where a conversion is involved.
+Da completare: test su copie reali dei database, test end-to-end con Home Assistant e migrazione validata con rollback.
 
-## Phase 2 — integration backend
+## Phase 2 — recupero completo delle fonti
 
-- Config flow for one or more electricity/gas supplies.
-- Options flow with per-input source selector (entity, fixed value, formula).
-- Formula registry with descriptions, units, validation and dependency checking.
-- Coordinator and native sensor entities.
-- SQLite migration/import from both legacy databases; retain imported history and provenance.
-- Automatic end-of-period snapshot, manual snapshot and import service.
+- Card elettricità, card gas e quattro automazioni originali archiviate nel repository.
+- Definizioni originali dei sensori/formule tariffarie di luce e gas, non incluse nel configuration.yaml recuperato.
+- Script `init_bollette_db.py`, `snapshot_bolletta.py`, `snapshot_bolletta_gas.py`.
+- Verifica delle opzioni input_select e delle unità di misura, inclusa la distinzione tra m³ e Smc.
 
-## Phase 3 — Lovelace frontend
+## Phase 3 — frontend Lovelace
 
-- Port the supplied card without changing its visual output.
-- Build the gas card by porting its actual supplied YAML, not by designing a substitute.
-- Two card types, shared data adapter and visual editor.
-- YAML remains supported; visual editor changes must serialize to the same config model.
-- Golden-source diff and screenshot comparison to protect the current design.
+- Compilatore deterministico YAML → modulo JS per la card elettricità; conversione, sintassi e riproducibilità verificate in CI; modulo generato incluso nel branch.
+- Wrapper iniziale della card elettricità implementato: riuso del renderer `custom:button-card` tramite `loadCardHelpers()`, stati sintetici, storico/live separati, navigazione e editor visuale del periodo iniziale. Test Node automatici superati.
+- Risorsa JS servita dall'integrazione con registrazione statica idempotente; aggiunta della risorsa nella dashboard documentata e manuale.
+- Wrapper iniziale della card gas implementato riutilizzando il sorgente originale `custom:button-card`, con stati sintetici, storico/live separati, navigazione e editor visuale del periodo iniziale.
+- Restano da verificare entrambi i tipi di card in Home Assistant reale, con configurazioni YAML equivalenti e confronto screenshot.
+- Test reale Home Assistant, diff del sorgente e confronto screenshot per proteggere la grafica.
 
-## Phase 4 — release and distribution
+## Phase 4 — release e distribuzione
 
-- Home Assistant integration manifest, translations, diagnostics and config-flow tests.
-- Frontend resource registration and HACS metadata.
-- Documentation, examples, migration guide and release workflow.
-- Install/upgrade test on a clean HA instance and a copy of the user's current data.
+- Manifest, traduzioni, diagnostica e test config-flow.
+- Registrazione delle risorse frontend e metadati HACS.
+- Documentazione, esempi, guida di migrazione e release workflow.
+- Test installazione/aggiornamento su istanza HA pulita e su copie dei dati esistenti.
 
-## Non-negotiable migration rules
+## Regole non negoziabili
 
-1. No tariff formula is inferred from sample bills.
-2. No legacy history is discarded.
-3. No visual redesign is introduced.
-4. Entity/fixed/formula override precedence is explicit and visible in the editor.
-5. A migration dry-run and rollback/export path are required before touching a live instance.
+1. Nessuna formula tariffaria dedotta dai soli esempi di bolletta.
+2. Nessuno storico legacy eliminato o modificato durante l'import.
+3. Nessun redesign delle card.
+4. Precedenza entity/fixed/formula esplicita e visibile nell'editor.
+5. Dry-run di migrazione e percorso di rollback prima di toccare un'istanza live.

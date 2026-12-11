@@ -1,0 +1,49 @@
+create_snapshot:
+  name: Crea snapshot
+  description: Salva i valori di una fornitura per un bimestre nell'archivio storico.
+  fields:
+    supply:
+      name: Fornitura
+      description: Tipo di fornitura da salvare.
+      required: true
+      example: gas
+    period_key:
+      name: Chiave periodo
+      description: Bimestre nel formato YYYY-MM, con mese iniziale dispari.
+      required: true
+      example: "2026-11"
+    period_label:
+      name: Etichetta periodo
+      description: Etichetta leggibile del bimestre.
+      required: true
+      example: NOVEMBRE-DICEMBRE 2026
+    values:
+      name: Valori
+      description: Dizionario delle metriche numeriche da salvare.
+      required: true
+    captured_at:
+      name: Data acquisizione
+      description: Timestamp ISO 8601 opzionale; se omesso viene usata l'ora locale di Home Assistant.
+      example: "2026-12-31T23:55:00+01:00"
+    source:
+      name: Origine
+      description: Origine dello snapshot.
+      example: manual
+
+get_history:
+  name: Leggi storico
+  description: Restituisce i record salvati, il periodo selezionato e la serie cronologica.
+  fields:
+    supply:
+      name: Fornitura
+      description: Tipo di fornitura da consultare.
+      required: true
+      example: electricity
+    limit:
+      name: Limite record
+      description: Numero massimo di record da restituire, da 1 a 120.
+      example: 12
+    period_key:
+      name: Chiave periodo
+      description: Bimestre da selezionare nel formato YYYY-MM.
+      example: "2026-11"

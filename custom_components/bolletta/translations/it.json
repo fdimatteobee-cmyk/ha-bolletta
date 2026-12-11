@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aggiungi una fornitura",
+        "description": "Crea una fornitura elettrica o gas da configurare.",
+        "data": {
+          "name": "Nome della fornitura",
+          "supply": "Tipo di fornitura"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Questa fornitura è già configurata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configura gli input",
+        "description": "Configura le voci una alla volta."
+      },
+      "input_mode": {
+        "title": "Origine del dato: {metric}",
+        "description": "Voce {progress}. Scegli come ottenere questo valore.",
+        "data": {
+          "mode": "Modalità di acquisizione"
+        }
+      },
+      "input_value": {
+        "title": "Valore per {metric}",
+        "description": "Inserisci il dato richiesto per la modalità {mode}.",
+        "data": {
+          "entity_id": "Entità Home Assistant",
+          "value": "Valore fisso",
+          "formula": "Formula aritmetica"
+        }
+      }
+    }
+  }
+}
