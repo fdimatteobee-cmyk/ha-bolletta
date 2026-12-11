@@ -23,7 +23,7 @@ _LEGACY_TABLES = {
         "accise_bimestrali", "totale_bolletta_stimata",
     }),
 }
-_REQUIRED = {"period_key", "period_label"}
+_REQUIRED = {"period_key", "period_label", "totale_bolletta_stimata"}
 
 
 def import_legacy_database(database_path: str | Path, supply: str,
