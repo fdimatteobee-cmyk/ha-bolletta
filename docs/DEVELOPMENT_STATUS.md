@@ -18,6 +18,7 @@ La repository migra una configurazione Home Assistant esistente verso un'integra
 - Sorgenti originali di entrambe le card e quattro automazioni conservati in `legacy/`.
 - 31 test unitari Python e test Node per navigazione, selezione periodo e dati delle due card. I test di migrazione coprono anche import atomico, upsert dei periodi e immutabilità byte-per-byte del database sorgente.
 - CI configurata su Python 3.12/3.13, con controlli di build, sintassi JavaScript, test frontend e compilazione Python.
+- Validazione ufficiale Home Assistant `hassfest` superata; la validazione HACS è stata aggiunta ma richiede ancora metadati GitHub completi (descrizione, topic e licenza riconosciuta).
 
 ## Limiti ancora aperti
 
